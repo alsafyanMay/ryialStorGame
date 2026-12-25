@@ -1,155 +1,563 @@
-//
-//  CountGameView.swift
-//  ryialGames
-//
-//  Created by Massah Abdulaziz Katzah on 12/07/1448 AH.
-//
-
 import SwiftUI
+import AVFoundation
 
 struct CountGameView: View {
-    var body: some View {
-        ZStack {
-            Color("BackgroundColor")
-                .ignoresSafeArea()
-            VStack(spacing: 20) {
-                ZStack {
-                    VStack(spacing: 8) {
-                        Text("عد معي")
-                            .font(.title.bold())
-                            .foregroundStyle(Color(red: 74/255, green: 46/255, blue: 111/255))
+    @State private var viewModel = CountGameViewModel()
+    @State private var audioPlayer: AVAudioPlayer?
 
-                        HStack(spacing: 8) {
-                            ForEach(0..<4, id: \.self) { index in
+    var body: some View {
+            ZStack {
+                stripedBackground
+                bottomWave
+
+                VStack(spacing: 16) {
+                    topBar
+                        .padding(.horizontal, 28)
+                        .padding(.top, 16)
+
+                    
+                    promptRow
+                        .padding(.horizontal, 28)
+
+                    Spacer()
+
+                    shelfBox
+                        .padding(.horizontal, 32)
+
+                    Spacer()
+
+                    // ← الجزء 3: كم العدد؟ + أزرار الخيارات / التالي
+                    bottomAnswersRow
+                        .padding(.horizontal, 32)
+                        .padding(.bottom, 18)
+                }
+                if viewModel.showRetryModal {
+                                retryModal
+                                    .transition(.opacity)
+                            }
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+
+    // MARK: - الخلفية المخططة
+    private var stripedBackground: some View {
+        Color(red: 230/255, green: 219/255, blue: 244/255)
+            .overlay {
+                Canvas { context, size in
+                    let spacing: CGFloat = 95
+                    var x: CGFloat = spacing
+                    while x < size.width {
+                        var path = Path()
+                        path.move(to: CGPoint(x: x, y: 0))
+                        path.addLine(to: CGPoint(x: x, y: size.height))
+                        context.stroke(
+                            path,
+                            with: .color(Color(red: 196/255, green: 179/255, blue: 222/255).opacity(0.55)),
+                            lineWidth: 2
+                        )
+                        x += spacing
+                    }
+                }
+            }
+            .ignoresSafeArea()
+    }
+
+    // MARK: - الموجة السفلية
+    private var bottomWave: some View {
+        VStack {
+            Spacer()
+            ZStack(alignment: .bottom) {
+                WaveShape(topInset: 0)
+                    .fill(Color(red: 123/255, green: 94/255, blue: 163/255))
+                WaveShape(topInset: 18)
+                    .fill(Color(red: 74/255, green: 46/255, blue: 111/255))
+            }
+            .frame(height: 220)
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    // MARK: - الشريط العلوي
+        private var topBar: some View {
+            ZStack {
+                // كبسولة العنوان والشرطات بالمنتصف تماماً
+                HStack(spacing: 16) {
+                    Text("عدّ معي")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
+
+                    HStack(spacing: 6) {
+                        ForEach(0..<viewModel.questions.count, id: \.self) { index in
+                            Capsule()
+                                .fill(index <= viewModel.currentIndex
+                                      ? Color(red: 74/255, green: 46/255, blue: 111/255)
+                                      : Color(red: 221/255, green: 211/255, blue: 236/255))
+                                .frame(width: 24, height: 7)
+                        }                    }
+                }
+                .padding(.horizontal, 48)
+                .frame(minWidth: 340, minHeight: 52)
+                .background {
+                    ZStack {
+                        Capsule()
+                            .fill(Color(red: 202/255, green: 188/255, blue: 224/255))
+                            .offset(y: 3)
+                        Capsule()
+                            .fill(.white)
+                    }
+                }
+
+                // زر الرجوع (يمين) وزري الصوت والمساعدة (يسار)
+                HStack {
+                    Button {
+                        // الرجوع للشاشة السابقة لاحقاً
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 16, weight: .semibold))
+                                .environment(\.layoutDirection, .leftToRight)
+                            Text("رجوع")
+                                .font(.system(size: 19, weight: .medium))
+                        }
+                        .foregroundStyle(Color(red: 61/255, green: 41/255, blue: 89/255))
+                        .padding(.horizontal, 24)
+                        .frame(minWidth: 112, minHeight: 46)
+                        .background {
+                            ZStack {
                                 Capsule()
-                                    .fill(index == 0
-                                          ? Color(red: 138/255, green: 112/255, blue: 173/255)
-                                          : Color(red: 224/255, green: 217/255, blue: 234/255))
-                                    .frame(width: index == 0 ? 28 : 16, height: 8)
+                                    .fill(Color(red: 202/255, green: 188/255, blue: 224/255))
+                                    .offset(y: 3)
+                                Capsule()
+                                    .fill(.white)
                             }
                         }
                     }
+                    .buttonStyle(.plain)
 
-                    HStack {
+                    Spacer()
+
+                    HStack(spacing: 10) {
                         Button {
-                            // الرجوع للشاشة السابقة لاحقاً
+                            playAudio()
                         } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "arrow.right")
-                                Text("رجوع")
-                            }
-                            .font(.title3.bold())
-                            .foregroundStyle(Color(red: 74/255, green: 46/255, blue: 111/255))
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 48)
-                            .background(Color(red: 241/255, green: 236/255, blue: 247/255), in: Capsule())
+                            Image(systemName: "speaker.wave.2")
+                                .font(.system(size: 19, weight: .medium))
+                                .environment(\.layoutDirection, .leftToRight)
+                                .foregroundStyle(Color(red: 61/255, green: 41/255, blue: 89/255))
+                                .frame(width: 48, height: 48)
+                                .background {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color(red: 202/255, green: 188/255, blue: 224/255))
+                                            .offset(y: 3)
+                                        Circle()
+                                            .fill(.white)
+                                    }
+                                }
                         }
-
-                        Spacer()
+                        .buttonStyle(.plain)
 
                         Button {
                             // عرض المساعدة لاحقاً
                         } label: {
-                            Image(systemName: "questionmark")
-                                .font(.title3.bold())
-                                .foregroundStyle(Color(red: 74/255, green: 46/255, blue: 111/255))
+                            Image(systemName: "questionmark.circle")
+                                .font(.system(size: 21, weight: .medium))
+                                .foregroundStyle(Color(red: 61/255, green: 41/255, blue: 89/255))
                                 .frame(width: 48, height: 48)
-                                .background(Color(red: 241/255, green: 236/255, blue: 247/255), in: Circle())
+                                .background {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color(red: 202/255, green: 188/255, blue: 224/255))
+                                            .offset(y: 3)
+                                        Circle()
+                                            .fill(.white)
+                                    }
+                                }
                         }
+                        .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 32)
-                .padding(.vertical, 16)
-                .background(.white)
-                Spacer()
-                HStack(spacing: 12) {
-                    Button {
-                        // تشغيل الصوت لاحقاً
-                    } label: {
-                        Image(systemName: "speaker.wave.2")
-                            .font(.title3)
-                            .foregroundStyle(Color(red: 74/255, green: 46/255, blue: 111/255))
-                            .frame(width: 48, height: 48)
-                            .background(Color(red: 241/255, green: 236/255, blue: 247/255), in: Circle())
-                    }
+            }
+        }
+    // MARK: - مكان صورة الشخصية (مؤقت)
+        private var guideAvatar: some View {
+            Circle()
+                .fill(Color(red: 218/255, green: 207/255, blue: 234/255))
+                .overlay {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 24))
+                        .foregroundStyle(Color(red: 123/255, green: 94/255, blue: 163/255))
+                }
+        }
 
-                    Text("اضغط على كل واحد وعدّ معي.")
-                        .font(.title2.bold())
+        // MARK: - فقاعة الشخصية + شارة النجاح
+        private var promptRow: some View {
+            HStack {
+                HStack(spacing: 12) {
+                    guideAvatar
+                        .frame(width: 48, height: 48)
+
+                    Text(viewModel.promptText)
+                        .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 32)
+                .padding(.leading, 8)
+                .padding(.trailing, 56)
+                .frame(minWidth: 280, minHeight: 60, alignment: .leading)
+                .background {
+                    ZStack {
+                        Capsule()
+                            .fill(Color(red: 202/255, green: 188/255, blue: 224/255))
+                            .offset(y: 3)
+                        Capsule()
+                            .fill(.white)
+                    }
+                }
 
-                // هنا مربع القوارير الأبيض الموجود عندك
-           
+                Spacer()
 
-            HStack(spacing: 24) {
-                // القوارير بتكون هنا
-                ForEach(0..<4, id: \.self) { _ in
-                    Image("WaterBottle")
+                if viewModel.isCorrect {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 16, weight: .bold))
+                        Text(viewModel.successText)
+                            .font(.system(size: 19, weight: .medium))
+                    }
+                    .foregroundStyle(Color(red: 72/255, green: 103/255, blue: 54/255))
+                    .padding(.horizontal, 28)
+                    .frame(minHeight: 50)
+                    .background(
+                        Color(red: 234/255, green: 240/255, blue: 227/255),
+                        in: Capsule()
+                    )
+                    .overlay(
+                        Capsule()
+                            .stroke(Color(red: 121/255, green: 152/255, blue: 97/255), lineWidth: 2)
+                    )
+                }
+            }
+            .frame(minHeight: 64)
+        }
+
+        // MARK: - الرف والقوارير
+        private var shelfBox: some View {
+            ZStack(alignment: .bottom) {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(Color(red: 241/255, green: 240/255, blue: 246/255))
+
+                // لوح الرف السفلي (2.5D)
+                VStack(spacing: 0) {
+                    Capsule()
+                        .fill(Color(red: 124/255, green: 96/255, blue: 157/255))
+                        .frame(height: 12)
+                    Rectangle()
+                        .fill(Color(red: 179/255, green: 164/255, blue: 199/255))
+                        .frame(height: 6)
+                }
+                .padding(.bottom, 5)
+
+                HStack(spacing: 20) {
+                    ForEach(0..<viewModel.totalItems, id: \.self) { index in
+                        bottleSlot(at: index)
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 24)
+                .padding(.bottom, 21)
+                .id(viewModel.currentQuestion.id)
+            }
+            .frame(maxWidth: 780)
+            .frame(height: 280)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .padding(14)
+            .background(
+                Color(red: 167/255, green: 142/255, blue: 198/255),
+                in: RoundedRectangle(cornerRadius: 28)
+            )
+        }
+
+        private func bottleSlot(at index: Int) -> some View {
+            let label = viewModel.countLabel(for: index)
+
+            return Button {
+                withAnimation(.spring(duration: 0.25)) {
+                    viewModel.countItem(at: index)
+                }
+            } label: {
+                ZStack(alignment: .topLeading) {
+                    Image(viewModel.currentQuestion.imageName)
                         .resizable()
                         .scaledToFit()
-                        .frame(maxWidth: 100, maxHeight: 140)
-                        .padding(16)
-                        .background(Color("BackgroundColor"), in: RoundedRectangle(cornerRadius: 20))
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 220)
-            .background(.white, in: RoundedRectangle(cornerRadius: 24))
-            .padding(.horizontal, 32)
-                HStack(spacing: 20) {
-                    Text("كم واحد؟")
-                        .font(.title2.bold())
-                        .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
-                    
-                    ForEach(["٣", "٤", "٥"], id: \.self) { number in
-                        Button {
-                            // التحقق من الإجابة لاحقاً
-                        } label: {
-                            Text(number)
-                                .font(.largeTitle.bold())
-                                .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
-                                .frame(width: 88, height: 88)
-                                .background(.white, in: RoundedRectangle(cornerRadius: 20))
-                        }
+                        .frame(maxHeight: 210)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+
+                    if let label {
+                        Text(label)
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(Color(red: 74/255, green: 46/255, blue: 111/255), in: Circle())
+                            .overlay(Circle().stroke(.white, lineWidth: 2.5))
+                            .padding(.top, 2)
+                            .transition(.scale.combined(with: .opacity))
                     }
                 }
-                Spacer()
+                .frame(maxWidth: 145)
+                .frame(height: 224)
+                .overlay {
+                    if label == nil {
+                        RoundedRectangle(cornerRadius: 18)
+                            .stroke(
+                                Color(red: 116/255, green: 74/255, blue: 148/255),
+                                style: StrokeStyle(lineWidth: 2.5, dash: [6, 5])
+                            )
+                            .frame(width: 100)
+                            .frame(maxHeight: .infinity)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    // MARK: - السؤال وخيارات الإجابة وزر التالي
+        private var bottomAnswersRow: some View {
+            HStack(spacing: 24) {
+                if viewModel.isCorrect {
+                    optionButton(for: viewModel.correctAnswer)
+                    nextButton
+                } else {
+                    Text("كم العدد؟")
+                        .font(.system(size: 28, weight: .medium))
+                        .foregroundStyle(.white)
+                        .padding(.trailing, 12)
 
-                HStack {
-                    Spacer()
+                    ForEach(viewModel.options, id: \.self) { option in
+                        optionButton(for: option)
+                    }
+                }
+            }
+            .frame(height: 112)
+        }
+
+        private func optionButton(for option: String) -> some View {
+            let isCorrectSelected = viewModel.isCorrect && option == viewModel.correctAnswer
+            let isMuted = viewModel.isGuidedRetry && option != viewModel.correctAnswer
+            let isHighlighted = viewModel.isGuidedRetry && !viewModel.isCorrect && option == viewModel.correctAnswer
+
+            let fillColor: Color = {
+                if isCorrectSelected {
+                    return Color(red: 234/255, green: 240/255, blue: 227/255)
+                } else if isMuted {
+                    return Color(red: 147/255, green: 131/255, blue: 170/255)
+                } else {
+                    return .white
+                }
+            }()
+
+            let lipColor: Color = isMuted
+                ? Color(red: 120/255, green: 104/255, blue: 144/255)
+                : Color(red: 196/255, green: 179/255, blue: 222/255)
+
+            let textColor: Color = {
+                if isCorrectSelected {
+                    return Color(red: 72/255, green: 103/255, blue: 54/255)
+                } else if isMuted {
+                    return Color(red: 58/255, green: 42/255, blue: 80/255)
+                } else {
+                    return Color(red: 34/255, green: 26/255, blue: 44/255)
+                }
+            }()
+
+            return Button {
+                withAnimation(.spring(duration: 0.25)) {
+                    viewModel.selectAnswer(option)
+                }
+            } label: {
+                Text(option)
+                    .font(.system(size: 46, weight: .medium))
+                    .foregroundStyle(textColor)
+                    .frame(minWidth: 130, maxWidth: 196)
+                    .frame(height: 104)
+                    .background {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 24)
+                                .fill(lipColor)
+                                .offset(y: 6)
+                            RoundedRectangle(cornerRadius: 24)
+                                .fill(fillColor)
+                        }
+                    }
+                    .overlay {
+                        if isCorrectSelected {
+                            RoundedRectangle(cornerRadius: 24)
+                                .stroke(Color(red: 121/255, green: 152/255, blue: 97/255), lineWidth: 5)
+                        } else if isHighlighted {
+                            RoundedRectangle(cornerRadius: 24)
+                                .stroke(Color(red: 204/255, green: 163/255, blue: 78/255), lineWidth: 6)
+                        }
+                    }
+                    .overlay(alignment: .topLeading) {
+                        if isCorrectSelected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 22, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 50, height: 50)
+                                .background(Color(red: 61/255, green: 90/255, blue: 48/255), in: Circle())
+                                .overlay(Circle().stroke(.white, lineWidth: 3.5))
+                                .offset(x: 16, y: -16)
+                        }
+                    }
+            }
+            .buttonStyle(.plain)
+            .disabled(isMuted || viewModel.isCorrect)
+        }
+
+        private var nextButton: some View {
+            Button {
+ 
+            // الانتقال للسؤال التالي لاحقاً
+                withAnimation(.spring(duration: 0.25)) {
+                    viewModel.nextQuestion()
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    Text(viewModel.isLastQuestion ? "إنهاء" : "التالي")
+                        .font(.system(size: 28, weight: .medium))
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 22, weight: .semibold))
+                        .environment(\.layoutDirection, .leftToRight)
+                }
+                .foregroundStyle(Color(red: 61/255, green: 41/255, blue: 89/255))
+                .frame(maxWidth: 400)
+                .frame(height: 104)
+                .background {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 24)
+                            .fill(Color(red: 196/255, green: 179/255, blue: 222/255))
+                            .offset(y: 6)
+                        RoundedRectangle(cornerRadius: 24)
+                            .fill(.white)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+        }
+
+        // MARK: - نافذة المحاولة الثانية
+        private var retryModal: some View {
+            ZStack {
+                Color(red: 40/255, green: 24/255, blue: 62/255)
+                    .opacity(0.45)
+                    .ignoresSafeArea()
+
+                VStack(spacing: 20) {
+                    Text("قريب! نجرب مرة ثانية")
+                        .font(.system(size: 32, weight: .medium))
+                        .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
+
+                    HStack(spacing: 14) {
+                        ForEach(0..<viewModel.totalItems, id: \.self) { _ in
+                            Image(viewModel.currentQuestion.imageName)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: 68)
+                                .frame(height: 112)
+                        }
+                    }
+
+                    Text("نعدّ العلب وحدة وحدة")
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(Color(red: 90/255, green: 82/255, blue: 102/255))
 
                     Button {
-                        // الانتقال للمرحلة التالية لاحقاً
+                        withAnimation(.spring(duration: 0.25)) {
+                            viewModel.dismissRetryModal()
+                        }
                     } label: {
                         HStack(spacing: 10) {
-                            Text("التالي")
-                            Image(systemName: "arrow.left")
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 22, weight: .semibold))
+                                .environment(\.layoutDirection, .leftToRight)
+                            Text("نجرب")
+                                .font(.system(size: 24, weight: .medium))
                         }
-                        .font(.title3.bold())
-                        .foregroundStyle(.white)
-                        .frame(minWidth: 160, minHeight: 56)
-                        .background(Color("ButtonColor"), in: RoundedRectangle(cornerRadius: 16))
+                        .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
+                        .frame(maxWidth: 320)
+                        .frame(height: 74)
+                        .background {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 22)
+                                    .fill(Color(red: 170/255, green: 132/255, blue: 56/255))
+                                    .offset(y: 4)
+                                RoundedRectangle(cornerRadius: 22)
+                                    .fill(Color(red: 204/255, green: 163/255, blue: 78/255))
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 4)
+                }
+                .padding(.horizontal, 44)
+                .padding(.top, 78)
+                .padding(.bottom, 36)
+                .frame(maxWidth: 500)
+                .background {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 32)
+                            .fill(Color(red: 167/255, green: 142/255, blue: 198/255))
+                            .offset(x: 20)
+                        RoundedRectangle(cornerRadius: 32)
+                            .fill(.white)
                     }
                 }
-                .padding(.horizontal, 32)
-                .padding(.vertical, 20)
-                .background(.white)
+                .overlay(alignment: .top) {
+                    guideAvatar
+                        .frame(width: 120, height: 120)
+                        .overlay(Circle().stroke(.white, lineWidth: 6))
+                        .offset(y: -60)
+                }
+                .padding(.top, 40)
+                .padding(.horizontal, 36)
             }
-            
         }
-   
-    .environment(\.layoutDirection, .rightToLeft)
+    
+    private func playAudio() {
+        if let url = Bundle.main.url(forResource: "count", withExtension: "mp3") {
+            audioPlayer = try? AVAudioPlayer(contentsOf: url)
+            audioPlayer?.play()
+        }
     }
-   
-    }
+}
 
+// MARK: - شكل الموجة السفلية
+struct WaveShape: Shape {
+    var topInset: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width
+        let h = rect.height
+        var path = Path()
+        path.move(to: CGPoint(x: 0, y: 46 + topInset))
+        path.addCurve(
+            to: CGPoint(x: w * 0.55, y: 50 + topInset),
+            control1: CGPoint(x: w * 0.20, y: 10 + topInset),
+            control2: CGPoint(x: w * 0.35, y: 48 + topInset)
+        )
+        path.addCurve(
+            to: CGPoint(x: w, y: 30 + topInset),
+            control1: CGPoint(x: w * 0.75, y: 52 + topInset),
+            control2: CGPoint(x: w * 0.88, y: 6 + topInset)
+        )
+        path.addLine(to: CGPoint(x: w, y: h))
+        path.addLine(to: CGPoint(x: 0, y: h))
+        path.closeSubpath()
+        return path
+    }
+}
 
 #Preview("أفقي", traits: .landscapeLeft) {
     CountGameView()
 }
 
-#Preview("عمودي") {
+#Preview("عمودي", traits: .portrait) {
     CountGameView()
 }
