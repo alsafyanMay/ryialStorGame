@@ -11,6 +11,9 @@
     ],
   },
   "files": [
+    { "kind": "folder", "path": "View", "target-membership": [ "ryialGames" ] },
+    { "kind": "folder", "path": "ViewModel", "target-membership": [ "ryialGames" ] },
+    { "kind": "folder", "path": "model", "target-membership": [ "ryialGames" ] },
     { "kind": "folder", "path": "ryialGames", "target-membership": [ "ryialGames" ] },
     {
       "kind": "group",
