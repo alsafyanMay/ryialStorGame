@@ -5,6 +5,7 @@ struct MapView: View {
 
     @State private var viewModel = ViewModel()
     @Query(sort: \Level.order) private var levels: [Level]
+    @Environment(\.modelContext) private var context
 
 
     var body: some View {
@@ -140,6 +141,7 @@ struct MapView: View {
 
             HStack(spacing: 16) {
                 Text(viewModel.starsText)
+                        .onAppear { viewModel.loadStars(context: context) }
                 Image(systemName: "star.fill")
                     .foregroundStyle(.gold)
             }

@@ -8,6 +8,7 @@ final class Round {
     var number: Int
     var hint: String
     var correctAnswer: String
+    var isCompleted: Bool = false
 
     @Relationship(inverse: \Level.rounds)
     var level: Level?

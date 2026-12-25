@@ -30,6 +30,8 @@ struct ParentSettingsView: View {
                 viewModel.reset()
             }
             Button("إلغاء", role: .cancel) { }
+        } message: {
+            Text("سيتم إعادة تعيين مستوى طفلك وجميع الإعدادات.")
         }
     }
 
@@ -204,11 +206,6 @@ struct ParentSettingsView: View {
 
             tipsCard
 
-            Text("عن التطبيق")
-                .foregroundStyle(.secondary)
-                .padding(.top)
-
-            aboutCard
 
             Button {
                 viewModel.showReset = true
@@ -288,26 +285,6 @@ struct ParentSettingsView: View {
                 .bold()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 32))
-    }
-
-    private var aboutCard: some View {
-        VStack(spacing: 16) {
-            Button {
-            } label: {
-                HStack(spacing: 16) {
-                    Image(systemName: "lock.rectangle")
-                        .foregroundStyle(Color.button)
-                        .frame(width: 56, height: 56)
-                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 14))
-                    Text("تغيير رمز الأهل")
-                    Spacer()
-                    Image(systemName: "chevron.forward")
-                        .foregroundStyle(Color.button)
-                }
-            }
-        }
         .padding(24)
         .background(Color.card, in: RoundedRectangle(cornerRadius: 32))
     }
