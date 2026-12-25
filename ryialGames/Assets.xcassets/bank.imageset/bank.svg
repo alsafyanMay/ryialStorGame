@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1180px" height="820px" viewBox="0 0 1180 820" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Frame1 Copy</title>
+    <defs>
+        <path d="M0,0 L1180,0 L1180,820 L0,820 Z" id="path-1"></path>
+        <path d="M0,0 L1180,0 L1180,820 L0,820 Z" id="path-2"></path>
+    </defs>
+    <g id="Frame1-Copy" stroke="none" fill="none" xlink:href="#path-1" fill-rule="nonzero">
+        <g id="١-٠٨-كل-المستويات-خلصت" xlink:href="#path-2">
+            <use fill="#F6F4F8" xlink:href="#path-2"></use>
+            <rect id="مربع" fill="#F6F4F8" x="0" y="0" width="1180" height="820"></rect>
+            <g id="رسم" fill-rule="evenodd" stroke-width="1" transform="translate(-20, -20)">
+                <rect id="مربع" fill="#E3D8F0" fill-rule="nonzero" x="20" y="20" width="1180" height="820"></rect>
+                <path d="M20,20 L1200,20 L1200,170 C1013.33344,129.99995 826.66688,123.33335 640.00032,150.00005 C453.33376,176.6666 246.6662,173.3333 20,140 L20,20 Z" id="شكل" fill="#EFE9F6" fill-rule="nonzero"></path>
+                <path d="M0,270.000047 C146.666688,243.333312 263.33332,270.000047 349.999896,350.000084 C436.666472,429.999949 509.333552,450.666657 568,412.000035 M1220,210 C1073.33343,210 959.9997,246.666755 880.00003,320.000059 C799.99975,393.333364 709.99974,423.999911 610,411.999905 M180,0 C226.666669,93.333248 240.00001,178.666752 220.000023,256 M920.000005,0 C906.666662,93.333384 916.66666,175.333302 950,246" id="شكل" stroke="#A98BC9" stroke-width="52" opacity="0.45" stroke-linecap="round" fill-rule="nonzero"></path>
+                <path d="M0,270.000047 C146.666688,243.333312 263.33332,270.000047 349.999896,350.000084 C436.666472,429.999949 509.333552,450.666657 568,412.000035 M1220,210 C1073.33343,210 959.9997,246.666755 880.00003,320.000059 C799.99975,393.333364 709.99974,423.999911 610,411.999905 M180,0 C226.666669,93.333248 240.00001,178.666752 220.000023,256 M920.000005,0 C906.666662,93.333384 916.66666,175.333302 950,246" id="شكل" stroke="#F6F4F8" stroke-width="44" stroke-linecap="round" fill-rule="nonzero"></path>
+                <ellipse id="دائرة" fill="#A98BC9" fill-rule="nonzero" opacity="0.35" cx="145.5" cy="217" rx="70.3" ry="11.84"></ellipse>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="90 214 164 214 164 158 90 158"></polygon>
+                <polygon id="شكل" fill="#D9CCEA" fill-rule="nonzero" points="164 214 195.08 199.199968 195.08 143.2 164 158.000032"></polygon>
+                <polygon id="شكل" fill="#A98BC9" fill-rule="nonzero" points="83 162 127 126.92 171 162"></polygon>
+                <polygon id="شكل" fill="#7B549C" fill-rule="nonzero" points="127 126.919995 158.079967 112.12 202.08 147.200005 171.000033 162"></polygon>
+                <path d="M117.38,214 L117.38,190.480012 C117.38,185.167007 121.687028,180.86 127,180.86 C132.312972,180.86 136.62,185.167007 136.62,190.480012 L136.62,214 L117.38,214 Z" id="شكل" fill="#7B549C" fill-rule="nonzero"></path>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="173.324 188.28 185.756 182.360009 185.756 165.56 173.324 171.479991"></polygon>
+                <ellipse id="دائرة" fill="#A98BC9" fill-rule="nonzero" opacity="0.35" cx="345" cy="191" rx="57" ry="9.6"></ellipse>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="300 188 360 188 360 142 300 142"></polygon>
+                <polygon id="شكل" fill="#D9CCEA" fill-rule="nonzero" points="360 188 385.2 175.999974 385.2 130 360 142.000026"></polygon>
+                <polygon id="شكل" fill="#A98BC9" fill-rule="nonzero" points="293 146 330 116.8 367 146"></polygon>
+                <polygon id="شكل" fill="#4A2E6F" fill-rule="nonzero" points="330 116.799994 355.200019 104.8 392.2 134.000006 366.999981 146"></polygon>
+                <path d="M322.2,188 L322.2,168.68001 C322.2,164.372188 325.692185,160.88 330,160.88 C334.307815,160.88 337.8,164.372188 337.8,168.68001 L337.8,188 L322.2,188 Z" id="شكل" fill="#7B549C" fill-rule="nonzero"></path>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="367.56 166.92 377.64 162.119991 377.64 148.32 367.56 153.120009"></polygon>
+                <ellipse id="دائرة" fill="#A98BC9" fill-rule="nonzero" opacity="0.35" cx="108" cy="423" rx="76" ry="12.8"></ellipse>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="48 420 128 420 128 360 48 360"></polygon>
+                <polygon id="شكل" fill="#D9CCEA" fill-rule="nonzero" points="128 420 161.6 404.000024 161.6 344 128 359.999976"></polygon>
+                <polygon id="شكل" fill="#A98BC9" fill-rule="nonzero" points="41 364 88 326.4 135 364"></polygon>
+                <polygon id="شكل" fill="#4A2E6F" fill-rule="nonzero" points="88 326.399975 121.599964 310.4 168.6 348.000025 135.000036 364"></polygon>
+                <path d="M77.6,420 L77.6,394.800006 C77.6,389.056231 82.2562464,384.4 88,384.4 C93.7437536,384.4 98.4,389.056231 98.4,394.800006 L98.4,420 L77.6,420 Z" id="شكل" fill="#7B549C" fill-rule="nonzero"></path>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="138.08 392.4 151.52 386.000002 151.52 368 138.08 374.399998"></polygon>
+                <ellipse id="دائرة" fill="#A98BC9" fill-rule="nonzero" opacity="0.35" cx="856.5" cy="173" rx="58.9" ry="9.92"></ellipse>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="810 170 872 170 872 120 810 120"></polygon>
+                <polygon id="شكل" fill="#D9CCEA" fill-rule="nonzero" points="872 170 898.04 157.599997 898.04 107.6 872 120.000003"></polygon>
+                <polygon id="شكل" fill="#A98BC9" fill-rule="nonzero" points="803 124 841 93.96 879 124"></polygon>
+                <polygon id="شكل" fill="#7B549C" fill-rule="nonzero" points="841 93.9599919 867.040009 81.56 905.04 111.600008 878.999991 124"></polygon>
+                <path d="M832.94,170 L832.94,148.999994 C832.94,144.548584 836.548591,140.94 841,140.94 C845.451409,140.94 849.06,144.548584 849.06,148.999994 L849.06,170 L832.94,170 Z" id="شكل" fill="#7B549C" fill-rule="nonzero"></path>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="879.812 147.28 890.228 142.32 890.228 127.32 879.812 132.28"></polygon>
+                <ellipse id="دائرة" fill="#A98BC9" fill-rule="nonzero" opacity="0.35" cx="1060.5" cy="213" rx="70.3" ry="11.84"></ellipse>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="1005 210 1079 210 1079 156 1005 156"></polygon>
+                <polygon id="شكل" fill="#D9CCEA" fill-rule="nonzero" points="1079 210 1110.08 195.200019 1110.08 141.2 1079 155.999981"></polygon>
+                <polygon id="شكل" fill="#A98BC9" fill-rule="nonzero" points="998 160 1042 124.92 1086 160"></polygon>
+                <polygon id="شكل" fill="#4A2E6F" fill-rule="nonzero" points="1042 124.919995 1073.07997 110.12 1117.08 145.200005 1086.00003 160"></polygon>
+                <path d="M1032.38,210 L1032.38,187.320006 C1032.38,182.007011 1036.68703,177.7 1042,177.7 C1047.31297,177.7 1051.62,182.007011 1051.62,187.320006 L1051.62,210 L1032.38,210 Z" id="شكل" fill="#7B549C" fill-rule="nonzero"></path>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="1088.324 185.04 1100.756 179.120002 1100.756 162.92 1088.324 168.839998"></polygon>
+                <g transform="translate(221, 267)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="31" cy="85" rx="26" ry="7"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="26" y="57" width="10" height="28" rx="4"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="31" cy="31" r="31"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="22" cy="22" r="17"></circle>
+                </g>
+                <g transform="translate(193.65, 369.45)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="26.35" cy="72.25" rx="22.1" ry="5.95"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="22.1" y="48.45" width="8.5" height="23.8" rx="3.4"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="26.35" cy="26.35" r="26.35"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="18.7" cy="18.7" r="14.45"></circle>
+                </g>
+                <g transform="translate(25.2, 193.6)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="24.8" cy="68" rx="20.8" ry="5.6"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="20.8" y="45.6" width="8" height="22.4" rx="3.2"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="24.8" cy="24.8" r="24.8"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="17.6" cy="17.6" r="13.6"></circle>
+                </g>
+                <g transform="translate(341.75, 192.75)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="23.25" cy="63.75" rx="19.5" ry="5.25"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="19.5" y="42.75" width="7.5" height="21" rx="3"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="23.25" cy="23.25" r="23.25"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="16.5" cy="16.5" r="12.75"></circle>
+                </g>
+                <g transform="translate(783.65, 199.45)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="26.35" cy="72.25" rx="22.1" ry="5.95"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="22.1" y="48.45" width="8.5" height="23.8" rx="3.4"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="26.35" cy="26.35" r="26.35"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="18.7" cy="18.7" r="14.45"></circle>
+                </g>
+                <g transform="translate(1120.55, 231.15)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="29.45" cy="80.75" rx="24.7" ry="6.65"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="24.7" y="54.15" width="9.5" height="26.6" rx="3.8"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="29.45" cy="29.45" r="29.45"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="20.9" cy="20.9" r="16.15"></circle>
+                </g>
+                <g transform="translate(1138.3, 161.9)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="21.7" cy="59.5" rx="18.2" ry="4.9"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="18.2" y="39.9" width="7" height="19.6" rx="2.8"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="21.7" cy="21.7" r="21.7"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="15.4" cy="15.4" r="11.9"></circle>
+                </g>
+                <g transform="translate(411.4, 100.2)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="18.6" cy="51" rx="15.6" ry="4.2"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="15.6" y="34.2" width="6" height="16.8" rx="2.4"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="18.6" cy="18.6" r="18.6"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="13.2" cy="13.2" r="10.2"></circle>
+                </g>
+                <g transform="translate(691.4, 80.2)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#7B549C" opacity="0.25" cx="18.6" cy="51" rx="15.6" ry="4.2"></ellipse>
+                    <rect id="مربع" fill="#7B549C" x="15.6" y="34.2" width="6" height="16.8" rx="2.4"></rect>
+                    <circle id="دائرة" fill="#A98BC9" cx="18.6" cy="18.6" r="18.6"></circle>
+                    <circle id="دائرة" fill="#BCA3D6" cx="13.2" cy="13.2" r="10.2"></circle>
+                </g>
+                <path d="M20,490.00013 C146.6671,450.000192 286.66702,442.666478 439.99976,467.999828 C593.33368,493.333177 739.99942,490.666487 880.00052,460.000177 C1020.00044,429.333446 1126.66654,415.999993 1200,419.999819 L1200,840 L20,840 L20,490.00013 Z" id="شكل" fill="#7B549C" fill-rule="nonzero"></path>
+                <path d="M20,508.000004 C146.6671,468.000189 286.66702,460.666581 439.99976,485.999985 C593.33368,511.333389 739.99942,508.666842 880.00052,477.999942 C1020.00044,447.333444 1126.66654,433.999903 1200,438.000127 L1200,840 L20,840 L20,508.000004 Z" id="شكل" fill="#4A2E6F" fill-rule="nonzero"></path>
+                <circle id="دائرة" fill="#38215A" fill-rule="nonzero" opacity="0.45" cx="350" cy="780" r="150"></circle>
+                <circle id="دائرة" fill="#A98BC9" fill-rule="nonzero" cx="1051" cy="670" r="186"></circle>
+                <circle id="دائرة" fill="#D9CCEA" fill-rule="nonzero" cx="1051" cy="670" r="160"></circle>
+                <ellipse id="دائرة" fill="#7B549C" fill-rule="nonzero" opacity="0.28" cx="574" cy="448" rx="236" ry="26"></ellipse>
+                <polygon id="شكل" fill="#CDBCE3" fill-rule="nonzero" points="350 444 750 444 750 430 350 430"></polygon>
+                <polygon id="شكل" fill="#A98BC9" fill-rule="nonzero" points="750 444 776 433 776 419 750 430"></polygon>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="350 430 376.000058 419 776 419 749.999942 430"></polygon>
+                <polygon id="شكل" fill="#D9CCEA" fill-rule="nonzero" points="368 430 732 430 732 416 368 416"></polygon>
+                <polygon id="شكل" fill="#A98BC9" fill-rule="nonzero" points="732 430 755 419.999992 755 406 732 416.000008"></polygon>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="368 416 391.000184 406 755 406 731.999816 416"></polygon>
+                <polygon id="شكل" fill="#E9E1F3" fill-rule="nonzero" points="386 416 714 416 714 402 386 402"></polygon>
+                <polygon id="شكل" fill="#A98BC9" fill-rule="nonzero" points="714 416 734 407.000008 734 393 714 401.999992"></polygon>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="386 402 405.999908 393 734 393 714.000092 402"></polygon>
+                <polygon id="شكل" fill="#7B549C" fill-rule="nonzero" points="698 402 744 382.00001 744 232 698 251.99999"></polygon>
+                <polygon id="شكل" fill="#F1ECF7" fill-rule="nonzero" points="402 402 698 402 698 252 402 252"></polygon>
+                <path d="M476,206 C476,162.92177 513.608144,128 560,128 C606.391856,128 644,162.92177 644,206 L476,206 Z" id="شكل" fill="#7B549C" fill-rule="nonzero"></path>
+                <path d="M476,206 C476.35418,171.782696 500.68454,141.775252 536,132 C516.00002,154.666644 506,179.33336 506,206 L476,206 Z" id="شكل" fill="#9470B4" fill-rule="nonzero"></path>
+                <rect id="مربع" fill="#4A2E6F" fill-rule="nonzero" x="468" y="198" width="184" height="16" rx="6"></rect>
+                <line x1="560" y1="130" x2="560" y2="96" id="شكل" stroke="#4A2E6F" stroke-width="6" fill="#000000" fill-rule="nonzero" stroke-linecap="round"></line>
+                <path d="M562,96 C574.000015,89.999988 585.999985,89.999988 598,96 C610.000015,102 610.000015,110 598,120 C585.999985,114.666652 574.000015,114.666652 562,120 L562,96 Z" id="شكل" fill="#A98BC9" fill-rule="nonzero"></path>
+                <polygon id="شكل" fill="#D9CCEA" fill-rule="nonzero" points="420 402 680 402 680 274 420 274"></polygon>
+                <path d="M514,402 L514,329.999964 C514,310.117704 530.117776,294 550,294 C569.882224,294 586,310.117704 586,329.999964 L586,402 L514,402 Z" id="شكل" fill="#4A2E6F" fill-rule="nonzero"></path>
+                <path d="M524,402 L524,331.999968 C524,317.640576 535.640616,306 550,306 C564.359384,306 576,317.640576 576,331.999968 L576,402 L524,402 Z" id="شكل" fill="#F7E9C2" fill-rule="nonzero"></path>
+                <line x1="550" y1="402" x2="550" y2="306" id="شكل" stroke="#4A2E6F" stroke-width="5" fill="#000000" fill-rule="nonzero"></line>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="430" y="280" width="28" height="114"></rect>
+                <rect id="مربع" fill="#D9CCEA" fill-rule="nonzero" x="449" y="280" width="9" height="114"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="425" y="392" width="38" height="10" rx="3"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="425" y="272" width="38" height="11" rx="3"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="478" y="280" width="28" height="114"></rect>
+                <rect id="مربع" fill="#D9CCEA" fill-rule="nonzero" x="497" y="280" width="9" height="114"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="473" y="392" width="38" height="10" rx="3"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="473" y="272" width="38" height="11" rx="3"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="602" y="280" width="28" height="114"></rect>
+                <rect id="مربع" fill="#D9CCEA" fill-rule="nonzero" x="621" y="280" width="9" height="114"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="597" y="392" width="38" height="10" rx="3"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="597" y="272" width="38" height="11" rx="3"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="650" y="280" width="28" height="114"></rect>
+                <rect id="مربع" fill="#D9CCEA" fill-rule="nonzero" x="669" y="280" width="9" height="114"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="645" y="392" width="38" height="10" rx="3"></rect>
+                <rect id="مربع" fill="#FFFFFF" fill-rule="nonzero" x="645" y="272" width="38" height="11" rx="3"></rect>
+                <polygon id="شكل" fill="#4A2E6F" fill-rule="nonzero" points="388 274 708 274 708 236 388 236"></polygon>
+                <polygon id="شكل" fill="#38215A" fill-rule="nonzero" points="708 274 758 253.000012 758 215 708 235.999988"></polygon>
+                <polygon id="شكل" fill="#7B549C" fill-rule="nonzero" points="388 236 437.99995 215 758 215 708.00005 236"></polygon>
+                <polygon id="شكل" fill="#FFFFFF" fill-rule="nonzero" points="378 236 548 166 718 236"></polygon>
+                <polygon id="شكل" fill="#7B549C" fill-rule="nonzero" points="548 165.999979 598.00006 145 768 215.000021 717.99994 236"></polygon>
+                <polygon id="شكل" fill="#D9CCEA" fill-rule="nonzero" points="424 228 548 177 672 228"></polygon>
+                <circle id="دائرة" fill="#A07D2F" fill-rule="nonzero" cx="548" cy="210.28" r="19"></circle>
+                <circle id="دائرة" fill="#C9A24A" fill-rule="nonzero" cx="548" cy="208" r="19"></circle>
+                <circle id="دائرة" stroke="#F3E3B8" stroke-width="1.9" fill-rule="nonzero" cx="548" cy="208" r="14.06"></circle>
+                <polygon id="شكل" fill="#FBF3DC" fill-rule="nonzero" points="547.99995 200.2607 550.387618 205.200695 555.8216 205.941695 551.869602 209.729035 552.857601 215.0807 547.99995 212.52837 543.142299 215.0807 544.130298 209.729035 540.1783 205.941695 545.612282 205.200695"></polygon>
+                <path d="M548,450 C580.000024,500 739.999866,460.000018 826,548" id="شكل" fill-rule="nonzero"></path>
+                <path d="M548,450 C580.000024,500 739.999866,460.000018 826,548" id="شكل" stroke="#D9CCEA" stroke-width="9" stroke-linecap="round" stroke-dasharray="2,20" fill-rule="nonzero"></path>
+                <path d="M826,547.999978 C772.666401,595.99997 719.333525,611.333371 665.999926,594.000055 C612.666328,576.666612 559.333452,561.333337 505.999853,547.999978 C452.666977,534.666619 399.333378,550.00002 345.999779,594.000055 C292.666903,637.999963 239.333304,622.666689 185.999706,547.999978 C115.333338,569.333378 89.9996614,610.00001 110.000122,670" id="شكل" stroke="#D9CCEA" stroke-width="9" stroke-linecap="round" stroke-dasharray="2,20" fill-rule="nonzero"></path>
+                <path d="M826,547.999978 C772.666401,595.99997 719.333525,611.333371 665.999926,594.000055 C612.666328,576.666612 559.333452,561.333337 505.999853,547.999978 C452.666977,534.666619 399.333378,550.00002 345.999779,594.000055 C292.666903,637.999963 239.333304,622.666689 185.999706,547.999978 C115.333338,569.333378 89.9996614,610.00001 110.000122,670" id="شكل" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" fill-rule="nonzero"></path>
+                <g transform="translate(44.4, 628.96)" fill-rule="nonzero">
+                    <ellipse id="دائرة" fill="#38215A" opacity="0.8" cx="110.88" cy="176" rx="98.56" ry="12.32"></ellipse>
+                    <polygon id="شكل" fill="#C9A24A" points="24.64 95.04 161.92 95.04 161.92 172.48 24.64 172.48"></polygon>
+                    <polygon id="شكل" fill="#A07D2F" points="161.92 95.0399701 191.84 79.2 191.84 154.880023 161.92 172.48"></polygon>
+                    <path d="M24.64,95.04 L24.64,72.1599912 C24.64,51.0399789 35.1999894,40.48 56.3199683,40.48 L135.519958,40.48 C153.11994,40.48 161.92,51.0399789 161.92,72.1599912 L161.92,95.04 L24.64,95.04 Z" id="شكل" fill="#D9B764"></path>
+                    <path d="M161.920005,95.04 L161.920005,72.1600229 C161.920005,54.5599718 153.706652,43.9999824 137.28,40.4799859 L163.680002,26.4 C182.453334,29.9199965 191.84,40.4799859 191.84,58.0799683 L191.84,79.2000158 L161.920005,95.04 Z" id="شكل" fill="#8C6B24"></path>
+                    <rect id="مربع" fill="#7B549C" x="38.72" y="40.48" width="12.32" height="132"></rect>
+                    <rect id="مربع" fill="#7B549C" x="135.52" y="40.48" width="12.32" height="132"></rect>
+                    <rect id="مربع" fill="#7B549C" x="24.64" y="89.76" width="137.28" height="10.56"></rect>
+                    <rect id="مربع" fill="#4A2E6F" x="75.68" y="80.96" width="35.2" height="38.72" rx="7.04"></rect>
+                    <polygon id="شكل" fill="#F7E9C2" points="93.3152 90.677 96.3010482 96.8545938 103.0964 97.7812338 98.1543118 102.517402 99.3898338 109.2098 93.3152 106.018044 87.2405662 109.2098 88.4760882 102.517402 83.534 97.7812338 90.3293518 96.8545938"></polygon>
+                    <line x1="14.08" y1="29.92" x2="0" y2="17.6" id="شكل" stroke="#F7E9C2" stroke-width="5.28" fill="#000000" stroke-linecap="round"></line>
+                    <line x1="93.28" y1="21.12" x2="93.28" y2="1.76" id="شكل" stroke="#F7E9C2" stroke-width="5.28" fill="#000000" stroke-linecap="round"></line>
+                    <line x1="190.08" y1="14.08" x2="200.64" y2="0" id="شكل" stroke="#F7E9C2" stroke-width="5.28" fill="#000000" stroke-linecap="round"></line>
+                </g>
+            </g>
+            <text id="البنك" font-family=".SFArabic-Regular, .SF Arabic" font-size="25" font-weight="normal" fill="#FFFFFF">
+                <tspan x="497.992" y="240">البنك</tspan>
+            </text>
+        </g>
+    </g>
+</svg>

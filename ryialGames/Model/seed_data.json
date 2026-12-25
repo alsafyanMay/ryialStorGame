@@ -1,0 +1,33 @@
+{
+  "money": [
+    { "value": 0.5, "image": "sar_half" },
+    { "value": 1, "image": "sar_1_coin" },
+    { "value": 5, "image": "sar_5" },
+    { "value": 10, "image": "sar_10" },
+    { "value": 50, "image": "sar_50" },
+    { "value": 100, "image": "sar_100" }
+  ],
+  "products": [
+    { "idKey": "p1", "name": "حليب", "section": "الألبان", "price": 5, "image": "milk" },
+    { "idKey": "p2", "name": "خبز", "section": "المخبوزات", "price": 1, "image": "bread" },
+    { "idKey": "p3", "name": "عصير", "section": "المشروبات", "price": 10, "image": "juice" }
+  ],
+  "levels": [
+    {
+      "idKey": "l1",
+      "title": "المستوى 1",
+      "order": 1,
+      "prompt": "اختر المبلغ المناسب",
+      "rounds": [
+        { "number": 1, "hint": "تلميح 1", "correctAnswer": "5", "productKeys": ["p1"] },
+        { "number": 2, "hint": "تلميح 2", "correctAnswer": "1", "productKeys": ["p2"] },
+        { "number": 3, "hint": "تلميح 3", "correctAnswer": "10", "productKeys": ["p3"] },
+        { "number": 4, "hint": "تلميح 4", "correctAnswer": "6", "productKeys": ["p1", "p2"] },
+        { "number": 5, "hint": "تلميح 5", "correctAnswer": "15", "productKeys": ["p1", "p3"] }
+      ]
+    }
+  ],
+  "voices": [
+    { "levelOrder": 1, "key": "intro", "text": "أهلاً بك", "audio": "lvl1_intro" }
+  ]
+}
