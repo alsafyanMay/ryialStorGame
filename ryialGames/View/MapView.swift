@@ -3,7 +3,7 @@ import SwiftData
 
 struct MapView: View {
 
-    @State private var viewModel = MapViewModel()
+    @State private var viewModel = ViewModel()
     @Query(sort: \Level.order) private var levels: [Level]
 
 
@@ -21,6 +21,8 @@ struct MapView: View {
         }
         .overlay(alignment: .top) {
             topBar
+        }.fullScreenCover(isPresented: $viewModel.showSettings, onDismiss: { viewModel = ViewModel() }) {
+            ParentSettingsView()
         }
     }
 
@@ -122,6 +124,7 @@ struct MapView: View {
     private var topBar: some View {
         HStack(spacing: 18) {
             Button {
+                viewModel.showSettings = true
             } label: {
                 Image(systemName: "slider.horizontal.3")
                     .frame(width: 72, height: 72)
