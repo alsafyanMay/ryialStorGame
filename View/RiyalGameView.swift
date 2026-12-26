@@ -226,7 +226,7 @@ struct RiyalGameView: View {
                     HStack(spacing: 35) {
 
                         ForEach(
-                            vm.question.answers,
+                            vm.displayedAnswers,
                             id: \.self
                         ) { answer in
 
