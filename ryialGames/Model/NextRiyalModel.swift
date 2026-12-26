@@ -12,14 +12,8 @@ enum NextRiyal {
     enum Riyal: Int, CaseIterable, Sendable {
         case one = 1, five = 5, ten = 10
 
-        /// The same image names as the team's seed_data.json.
-        var imageName: String {
-            switch self {
-            case .one:  "sar_1_coin"
-            case .five: "sar_5"
-            case .ten:  "sar_10"
-            }
-        }
+        /// The same names as the images in Assets: riyal_1, riyal_5, riyal_10.
+        var imageName: String { "riyal_\(rawValue)" }
 
         var label: String { "\(arabic(rawValue)) ريال" }
     }
@@ -32,7 +26,7 @@ enum NextRiyal {
     // MARK: - Round
 
     struct Round: Equatable, Sendable {
-       
+
         let priceInHalalas: Int
         let productName: String
         let productImageName: String
@@ -54,7 +48,6 @@ enum NextRiyal {
             return wholeRiyals == 1 ? "ريال ونص" : "\(arabic(wholeRiyals)) ونص"
         }
 
-     
         static let level: [Round] = [150, 250, 350].map {
             Round(priceInHalalas: $0, productName: "شيبس", productImageName: "product_chips")
         }
@@ -76,7 +69,6 @@ enum NextRiyal {
     }
 
     // MARK: - Arabic numbers
-
 
     static func arabic(_ number: Int) -> String {
         let digits: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
