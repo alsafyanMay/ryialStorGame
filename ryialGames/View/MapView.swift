@@ -4,27 +4,42 @@ import SwiftData
 struct MapView: View {
 
     @State private var viewModel = ViewModel()
+    @State private var showCountGame = false
+    @State private var showComingSoon = false
     @Query(sort: \Level.order) private var levels: [Level]
     @Environment(\.modelContext) private var context
 
+    // أماكن المراحل كنسبة من عرض وارتفاع الشاشة (مأخوذة من السكتش)
+    private let spots: [CGPoint] = [
+        CGPoint(x: 0.682, y: 0.643),
+        CGPoint(x: 0.546, y: 0.700),
+        CGPoint(x: 0.411, y: 0.643),
+        CGPoint(x: 0.275, y: 0.700),
+        CGPoint(x: 0.140, y: 0.643)
+    ]
 
     var body: some View {
         levelButtons
-        .ignoresSafeArea()
-        .background {
-            Image(.bank)
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-        }
-        .overlay(alignment: .bottom) {
-            missionCard
-        }
-        .overlay(alignment: .top) {
-            topBar
-        }.fullScreenCover(isPresented: $viewModel.showSettings, onDismiss: { viewModel = ViewModel() }) {
-            ParentSettingsView()
-        }
+            .background {
+                Image(.bank)
+                    .resizable()
+                    .scaledToFill()
+            }
+            .overlay(alignment: .bottom) { missionCard }
+            .overlay(alignment: .top) { topBar }
+            .ignoresSafeArea()
+            .fullScreenCover(isPresented: $viewModel.showSettings, onDismiss: { viewModel = ViewModel() }) {
+                ParentSettingsView()
+            }
+            .fullScreenCover(isPresented: $showCountGame, onDismiss: {
+                viewModel = ViewModel()
+                viewModel.loadStars(context: context)
+            }) {
+                CountGameView()
+            }
+            .fullScreenCover(isPresented: $showComingSoon) {
+                ComingSoonView()
+            }
     }
 
     private var levelButtons: some View {
@@ -33,8 +48,10 @@ struct MapView: View {
                 let state = viewModel.state(of: index + 1)
                 let isDone: Bool = state == .done
                 let isCurrent: Bool = state == .current
-                let x: CGFloat = screen.size.width * viewModel.spots[index].x
-                let y: CGFloat = screen.size.height * viewModel.spots[index].y
+                let x: CGFloat = screen.size.width * spots[index].x
+                let y: CGFloat = screen.size.height * spots[index].y
+                let size: CGFloat = isCurrent ? 102 : 82
+                let ringWidth: CGFloat = isCurrent ? 8 : 6
                 let iconColor: Color = isDone ? Color.greenText : Color.button
                 let fillColor: Color = isDone ? Color("GreenColor").mix(with: .white, by: 0.85) : isCurrent ? Color.card : Color.lightLilac
                 let ringColor: Color = isDone ? Color("GreenColor") : isCurrent ? Color.gold : Color.lilac
@@ -44,33 +61,39 @@ struct MapView: View {
 
                 Button {
                     viewModel.select(index + 1)
+                    if index == 0 {
+                        showCountGame = true
+                    } else {
+                        showComingSoon = true
+                    }
                 } label: {
                     Image(systemName: viewModel.icons[index])
-                        .font(.system(size: 44))
+                        .font(.system(size: isCurrent ? 44 : 32))
                         .foregroundStyle(iconColor)
-                        .frame(width: 112, height: 112)
+                        .frame(width: size, height: size)
                         .background(fillColor, in: Circle())
-                        .overlay(Circle().stroke(ringColor, lineWidth: 10))
+                        .overlay(Circle().stroke(ringColor, lineWidth: ringWidth))
                         .compositingGroup()
-                        .shadow(color: .black.opacity(0.25), radius: 0, y: 6)
+                        .shadow(color: .black.opacity(0.25), radius: 0, y: 5)
                         .overlay(alignment: .topTrailing) {
                             if !isCurrent {
                                 Image(systemName: badgeIcon)
-                                    .font(.system(size: 22, weight: .bold))
+                                    .font(.system(size: 15, weight: .bold))
                                     .foregroundStyle(badgeColor)
-                                    .frame(width: 44, height: 44)
+                                    .frame(width: 32, height: 32)
                                     .background(badgeFill, in: Circle())
-                                    .overlay(Circle().stroke(Color.button, lineWidth: 3))
+                                    .overlay(Circle().stroke(Color.button, lineWidth: 2))
+                                    .offset(x: 6, y: -6)
                             }
                         }
                 }
                 .allowsHitTesting(state != .locked)
                 .overlay(alignment: .bottom) {
                     Text(level.title)
-                        .font(.title2)
+                        .font(.system(size: 18))
                         .foregroundStyle(.white)
                         .fixedSize()
-                        .offset(y: 45)
+                        .offset(y: 34)
                 }
                 .position(x: x, y: y)
             }
@@ -80,96 +103,127 @@ struct MapView: View {
     @ViewBuilder
     private var missionCard: some View {
         if levels.count >= viewModel.selectedOrder {
-            HStack(spacing: 20) {
+            HStack(spacing: 24) {
                 Button {
-                    viewModel.complete(viewModel.selectedOrder)
+                    if viewModel.selectedOrder == 1 {
+                        showCountGame = true
+                    } else {
+                        showComingSoon = true
+                    }
                 } label: {
-                    HStack(spacing: 16) {
+                    HStack(spacing: 14) {
                         Text("يلا نبدأ")
                         Image(systemName: "play.fill")
                     }
-                    .font(.title.bold())
+                    .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 240, height: 84)
-                    .background(.button, in: RoundedRectangle(cornerRadius: 20))
+                    .frame(width: 206, height: 74)
+                    .background(.button, in: RoundedRectangle(cornerRadius: 16))
                 }
 
                 Spacer()
 
-                VStack(alignment: .trailing) {
+                VStack(alignment: .trailing, spacing: 2) {
                     Text("مهمتك الآن")
-                        .font(.title3)
+                        .font(.system(size: 16))
                         .foregroundStyle(.gray)
                     Text(viewModel.shortTitle(levels[viewModel.selectedOrder - 1].title))
-                        .font(.title.bold())
+                        .font(.system(size: 24, weight: .bold))
                         .foregroundStyle(Color.text)
                 }
 
                 Image(viewModel.images[viewModel.selectedOrder - 1])
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 140, height: 80)
+                    .frame(width: 106, height: 80)
             }
-            .padding(.horizontal, 20)
-            .frame(width: 700, height: 124)
+            .padding(.leading, 16)
+            .padding(.trailing, 24)
+            .frame(width: 614, height: 106)
             .background {
-                RoundedRectangle(cornerRadius: 32)
+                RoundedRectangle(cornerRadius: 26)
                     .fill(Color.card)
                     .shadow(color: Color.lilac, radius: 0, y: 6)
             }
-            .padding(.bottom)
+            .offset(x: -22)
+            .padding(.bottom, 30)
             .environment(\.layoutDirection, .leftToRight)
         }
     }
 
     private var topBar: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: 12) {
             Button {
                 viewModel.showSettings = true
             } label: {
                 Image(systemName: "slider.horizontal.3")
-                    .frame(width: 72, height: 72)
-                    .background(.white, in: Capsule())
+                    .frame(width: 52, height: 52)
+                    .background(.white, in: Circle())
             }
 
             Button {
             } label: {
                 Image(systemName: "speaker.wave.2")
-                    .frame(width: 72, height: 72)
-                    .background(.white, in: Capsule())
+                    .frame(width: 52, height: 52)
+                    .background(.white, in: Circle())
             }
 
-            HStack(spacing: 16) {
+            HStack(spacing: 12) {
                 Text(viewModel.starsText)
-                        .onAppear { viewModel.loadStars(context: context) }
+                    .onAppear { viewModel.loadStars(context: context) }
                 Image(systemName: "star.fill")
                     .foregroundStyle(.gold)
             }
-            .frame(width: 160, height: 72)
+            .frame(width: 116, height: 52)
             .background(.white, in: Capsule())
 
             Spacer()
 
             Button {
             } label: {
-                HStack(spacing: 18) {
+                HStack(spacing: 12) {
                     Text("محفظتي")
                     Image(systemName: "wallet.pass")
                 }
-                .frame(width: 255, height: 72)
+                .frame(width: 183, height: 52)
                 .background(.white, in: Capsule())
             }
 
             Image(.logo)
                 .resizable()
-                .frame(width: 72, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .frame(width: 52, height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .font(.system(size: 30))
+        .font(.system(size: 22))
         .foregroundStyle(.button)
-        .padding(.horizontal, 32)
-        .padding(.top)
+        .padding(.horizontal, 24)
+        .padding(.top, 34)
         .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+struct ComingSoonView: View {
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Text("قريباً")
+            .font(.system(size: 64, weight: .bold))
+            .foregroundStyle(Color.text)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.lightLilac)
+            .overlay(alignment: .topLeading) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.title)
+                        .foregroundStyle(.button)
+                        .frame(width: 72, height: 72)
+                        .background(.white, in: Circle())
+                }
+                .padding(32)
+            }
     }
 }
 

@@ -7,16 +7,19 @@ struct ParentSettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 32) {
+            VStack(spacing: 20) {
                 header
 
-                HStack(alignment: .top, spacing: 32) {
+                HStack(alignment: .top, spacing: 24) {
                     rightColumn
                     leftColumn
                 }
             }
-            .padding(32)
+            .padding(.horizontal, 26)
+            .padding(.bottom, 26)
+            .padding(.top, -8)   // كل ما صغّرت الرقم ارتفعت الأزرار
         }
+        .toolbar(.hidden, for: .navigationBar)   // يشيل مكان بار النظام
         .background(Color("BackgroundColor"))
         .foregroundStyle(Color.text)
         .font(.title3)
@@ -46,8 +49,8 @@ struct ParentSettingsView: View {
                 } label: {
                     Label("رجوع", systemImage: "chevron.backward")
                         .foregroundStyle(Color.button)
-                        .padding(.horizontal, 36)
-                        .frame(height: 68)
+                        .padding(.horizontal, 32)
+                        .frame(height: 52)
                         .background {
                             Capsule()
                                 .fill(Color.card)
@@ -63,8 +66,8 @@ struct ParentSettingsView: View {
                 } label: {
                     Label("حفظ", systemImage: "checkmark")
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 36)
-                        .frame(height: 68)
+                        .padding(.horizontal, 32)
+                        .frame(height: 52)
                         .background(Color.button, in: Capsule())
                 }
             }
@@ -95,8 +98,8 @@ struct ParentSettingsView: View {
                 HStack(spacing: 16) {
                     Image(systemName: "person")
                         .foregroundStyle(Color.button)
-                        .frame(width: 56, height: 56)
-                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 14))
+                        .frame(width: 48, height: 48)
+                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
                     Text("الاسم")
                     Spacer()
                     Text(viewModel.name)
@@ -111,8 +114,8 @@ struct ParentSettingsView: View {
             HStack(spacing: 16) {
                 Image(systemName: "play")
                     .foregroundStyle(Color.button)
-                    .frame(width: 56, height: 56)
-                    .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 14))
+                    .frame(width: 48, height: 48)
+                    .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
                 Text("التقدم")
                 Spacer()
                 Text(viewModel.progressText)
@@ -124,8 +127,8 @@ struct ParentSettingsView: View {
             HStack(spacing: 16) {
                 Image(systemName: "person.2")
                     .foregroundStyle(Color.button)
-                    .frame(width: 56, height: 56)
-                    .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 14))
+                    .frame(width: 48, height: 48)
+                    .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
                 Text("الجنس")
                 Spacer()
                 Picker("الجنس", selection: $viewModel.gender) {
@@ -137,8 +140,9 @@ struct ParentSettingsView: View {
                 .frame(width: 180)
             }
         }
-        .padding(24)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 32))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
     }
 
     private var moneyCard: some View {
@@ -158,9 +162,9 @@ struct ParentSettingsView: View {
                     } label: {
                         Text(value, format: .number.locale(viewModel.arabic))
                             .foregroundStyle(textColor)
-                            .frame(maxWidth: .infinity, minHeight: 80)
-                            .background(fill, in: RoundedRectangle(cornerRadius: 24))
-                            .overlay(RoundedRectangle(cornerRadius: 24).stroke(border, lineWidth: 3))
+                            .frame(maxWidth: .infinity, minHeight: 64)
+                            .background(fill, in: RoundedRectangle(cornerRadius: 16))
+                            .overlay(RoundedRectangle(cornerRadius: 16).stroke(border, lineWidth: 3))
                     }
                 }
 
@@ -171,9 +175,9 @@ struct ParentSettingsView: View {
                 } label: {
                     Text("مبلغ آخر")
                         .foregroundStyle(isOther ? Color.white : Color.text)
-                        .frame(maxWidth: .infinity, minHeight: 80)
-                        .background(isOther ? Color.button : Color.card, in: RoundedRectangle(cornerRadius: 24))
-                        .overlay(RoundedRectangle(cornerRadius: 24).stroke(isOther ? Color.button : Color.lightLilac, lineWidth: 3))
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .background(isOther ? Color.button : Color.card, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(isOther ? Color.button : Color.lightLilac, lineWidth: 3))
                 }
             }
 
@@ -183,14 +187,14 @@ struct ParentSettingsView: View {
                     .textFieldStyle(.roundedBorder)
             }
 
-
             Text("محفظة للتعلم، ليست مالاً حقيقيًا ولا توجد مدفوعات او تحويلات.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
         }
-        .padding(24)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 32))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
     }
 
     private var leftColumn: some View {
@@ -206,17 +210,15 @@ struct ParentSettingsView: View {
 
             tipsCard
 
-
             Button {
                 viewModel.showReset = true
             } label: {
                 Label("نبدأ من جديد", systemImage: "arrow.clockwise")
                     .foregroundStyle(Color.button)
                     .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(Color.card, in: RoundedRectangle(cornerRadius: 32))
-                    .overlay(RoundedRectangle(cornerRadius: 32).stroke(Color.button, lineWidth: 3))
+                    .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
+                    .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.button, lineWidth: 3))
             }
-            .padding(.top, 24)
         }
         .frame(maxWidth: .infinity)
     }
@@ -227,8 +229,8 @@ struct ParentSettingsView: View {
                 HStack(spacing: 16) {
                     Image(systemName: "clock")
                         .foregroundStyle(Color.button)
-                        .frame(width: 56, height: 56)
-                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 14))
+                        .frame(width: 48, height: 48)
+                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
                     VStack(alignment: .leading, spacing: 4) {
                         Text("مصروف يومي ثابت")
                             .bold()
@@ -245,8 +247,8 @@ struct ParentSettingsView: View {
                 HStack(spacing: 16) {
                     Image(systemName: "slider.horizontal.3")
                         .foregroundStyle(Color.button)
-                        .frame(width: 56, height: 56)
-                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 14))
+                        .frame(width: 48, height: 48)
+                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
                     VStack(alignment: .leading, spacing: 4) {
                         Text("تعديل المصروف بنفسه")
                             .bold()
@@ -258,8 +260,9 @@ struct ParentSettingsView: View {
             }
         }
         .tint(Color.button)
-        .padding(24)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 32))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
     }
 
     private var tipsCard: some View {
@@ -285,8 +288,9 @@ struct ParentSettingsView: View {
                 .bold()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: 32))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 18)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
     }
 }
 

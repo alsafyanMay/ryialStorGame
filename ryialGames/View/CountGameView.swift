@@ -4,6 +4,7 @@ import AVFoundation
 struct CountGameView: View {
     @State private var viewModel = CountGameViewModel()
     @State private var audioPlayer: AVAudioPlayer?
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
             ZStack {
@@ -110,7 +111,7 @@ struct CountGameView: View {
                 // زر الرجوع (يمين) وزري الصوت والمساعدة (يسار)
                 HStack {
                     Button {
-                        // الرجوع للشاشة السابقة لاحقاً
+                        dismiss()
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "chevron.right")

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftData
+import AVKit
 
 
 enum LevelState {
@@ -17,14 +18,50 @@ class ViewModel {
     private(set) var stars = 0
     var showName = false
     var showReset = false
-
+    let titles = ["أسلّم", "آخذ الأغراض", "أدفع", "أنتظر الباقي", "آخذ الكيس"]
+    let numbers = ["١", "٢", "٣", "٤", "٥"]
+    let starts: [Double] = [0, 4, 19, 24, 29]
     let amounts = [20, 40, 50, 100]
     let genders = ["ولد", "بنت"]
     let arabic = Locale(identifier: "ar_SA")
-
+    var currentStep = 0
     let keys = ["١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "", "٠", "delete"]
     let pin = "١٢٣٤"
+    let player = AVPlayer()
+    init() {
+           // نجيب الفيديو من المشروع
+           if let url = Bundle.main.url(forResource: "grocery", withExtension: "mp4") {
+               player.replaceCurrentItem(with: AVPlayerItem(url: url))
+           }
 
+           // كل ربع ثانية نشوف الفيديو وين وصل
+           let interval = CMTime(seconds: 0.25, preferredTimescale: 600)
+           player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in
+               self?.updateStep(seconds: time.seconds)
+           }
+       }
+
+       // نختار آخر خطوة بدأ وقتها
+       func updateStep(seconds: Double) {
+           for i in 0..<starts.count {
+               if seconds >= starts[i] {
+                   currentStep = i
+               }
+           }
+       }
+
+       // الانتقال لخطوة معيّنة
+       func goToStep(_ i: Int) {
+           currentStep = i
+           player.seek(to: CMTime(seconds: starts[i], preferredTimescale: 600),
+                       toleranceBefore: .zero, toleranceAfter: .zero)
+           player.play()
+       }
+
+       // إعادة الفيديو من البداية
+       func replay() {
+           goToStep(0)
+       }
     var currentOrder = max(UserDefaults.standard.integer(forKey: "currentOrder"), 1)
     
 
