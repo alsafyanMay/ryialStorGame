@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1182px" height="820px" viewBox="0 0 1182 820" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>رسم copy 2</title>
+    <g id="HIGH-fi" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="رسم-copy-2" transform="translate(2, 0)" fill-rule="nonzero">
+            <rect id="مربع" fill="#E3D8F0" x="0" y="0" width="1180" height="820"></rect>
+            <line x1="0" y1="0" x2="0" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="118" y1="0" x2="118" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="236" y1="0" x2="236" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="354" y1="0" x2="354" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="472" y1="0" x2="472" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="590" y1="0" x2="590" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="708" y1="0" x2="708" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="826" y1="0" x2="826" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="944" y1="0" x2="944" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <line x1="1062" y1="0" x2="1062" y2="640" id="شكل" stroke="#D9CCEA" stroke-width="3" fill="#000000"></line>
+            <path d="M0,609.999963 C126.6671,583.333292 266.66702,579.333342 419.99976,598.000114 C573.33368,616.666631 719.99942,613.999913 860.00052,589.99996 C1000.00044,566.000006 1106.66654,559.333338 1180,569.999956 L1180,820 L0,820 L0,609.999963 Z" id="شكل" fill="#7B549C"></path>
+            <path d="M0,628.000032 C126.6671,601.333264 266.66702,597.333344 419.99976,616.000034 C573.33368,634.666724 719.99942,631.999952 860.00052,607.999956 C1000.00044,583.99996 1106.66654,577.333268 1180,588.000118 L1180,820 L0,820 L0,628.000032 Z" id="شكل" fill="#4A2E6F"></path>
+            <rect id="مربع" fill="#F1ECF7" x="60" y="164" width="250" height="250" rx="16"></rect>
+            <rect id="مربع" fill="#7B549C" x="60" y="278" width="250" height="16" rx="5"></rect>
+            <rect id="مربع" fill="#4A2E6F" opacity="0.35" x="60" y="294" width="250" height="9" rx="4"></rect>
+            <rect id="مربع" fill="#7B549C" x="60" y="398" width="250" height="16" rx="5"></rect>
+            <rect id="مربع" fill="#4A2E6F" opacity="0.35" x="60" y="414" width="250" height="9" rx="4"></rect>
+            <ellipse id="دائرة" fill="#F1ECF7" cx="590" cy="470" rx="190" ry="180"></ellipse>
+        </g>
+    </g>
+</svg>

@@ -1,17 +1,14 @@
+
 import SwiftUI
-import Playgrounds
 
 struct ContentView: View {
+
     var body: some View {
-        Text("level2")
-            .padding()
+        RiyalGameView()
     }
 }
 
 #Preview {
-    RiyalGameView()
+    ContentView()
 }
 
-#Playground {
-    _ = 1 + 2
-}
