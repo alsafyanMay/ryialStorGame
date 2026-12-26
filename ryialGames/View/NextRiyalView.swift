@@ -2,18 +2,11 @@
 //  NextRiyalView.swift
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
 //
-//  The screen and its small private subviews. It only draws the view model's
-//  state and forwards taps: no game rules here.
-//
-//  Sizes come from the design frame, 1180 x 820 (iPad 11-inch, landscape).
-//  Use it like this:  NextRiyalView(onBack: { ... }, onFinish: { ... })
-//
 
 import SwiftUI
 import UIKit
 
 struct NextRiyalView: View {
-    /// Closures let the team connect navigation without editing this file.
     private let onBack: () -> Void
     private let onFinish: () -> Void
 
@@ -65,9 +58,7 @@ struct NextRiyalView: View {
 
     // MARK: - Layouts
 
-    /// The design, measured from the edges of the screen (not the safe area).
-    /// Smaller iPads shrink it to fit. Bigger ones give the middle more space,
-    /// so text is never stretched and stays sharp.
+
     private var designLayout: some View {
         GeometryReader { proxy in
             let size = proxy.size
@@ -727,7 +718,7 @@ private struct MoneyImage: View {
 
 private struct HalalaImage: View {
     var body: some View {
-        AssetImage(name: "halala_50") {
+        AssetImage(name: "sar_half") {
             MoneyPlaceholder(text: "٥٠", color: Palette.lightLilac, isCoin: true)
         }
     }

@@ -2,14 +2,9 @@
 //  NextRiyalModel.swift
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
 //
-//  The facts and the rule of the game. No SwiftUI here, so it is easy to test.
-//
 
 import Foundation
 
-/// A namespace for this level.
-/// Why: five of us merge into one app. `NextRiyal.Round` can't clash with a
-/// teammate's own `Round`, `Phase` or `Riyal`.
 enum NextRiyal {
 
     // MARK: - Money
@@ -17,12 +12,18 @@ enum NextRiyal {
     enum Riyal: Int, CaseIterable, Sendable {
         case one = 1, five = 5, ten = 10
 
-        var imageName: String { "riyal_\(rawValue)" }
+        /// The same image names as the team's seed_data.json.
+        var imageName: String {
+            switch self {
+            case .one:  "sar_1_coin"
+            case .five: "sar_5"
+            case .ten:  "sar_10"
+            }
+        }
+
         var label: String { "\(arabic(rawValue)) ريال" }
     }
 
-    /// One physical piece of money. Two 1-riyal coins are equal in value but are
-    /// different pieces, so each needs its own id (the animation follows the id).
     struct Piece: Identifiable, Equatable, Sendable {
         let id = UUID()
         let riyal: Riyal
@@ -31,7 +32,7 @@ enum NextRiyal {
     // MARK: - Round
 
     struct Round: Equatable, Sendable {
-        /// 250 = 2.5 riyals. Why Int: Double can't store every decimal exactly.
+       
         let priceInHalalas: Int
         let productName: String
         let productImageName: String
@@ -53,9 +54,7 @@ enum NextRiyal {
             return wholeRiyals == 1 ? "ريال ونص" : "\(arabic(wholeRiyals)) ونص"
         }
 
-        /// Prices always end in 50 halalas, and grow by one riyal each round,
-        /// so the learner repeats one idea with one small step at a time.
-        /// Keep prices under 4: at 4.5 a 5-riyal note would be a fair answer.
+     
         static let level: [Round] = [150, 250, 350].map {
             Round(priceInHalalas: $0, productName: "شيبس", productImageName: "product_chips")
         }
@@ -78,8 +77,7 @@ enum NextRiyal {
 
     // MARK: - Arabic numbers
 
-    /// We swap the digits ourselves. Why: a formatter can still pick 1, 2, 3
-    /// depending on the device, and the learner must always see ١ ٢ ٣.
+
     static func arabic(_ number: Int) -> String {
         let digits: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
         let arabicCharacters: [Character] = String(number).map { character in
