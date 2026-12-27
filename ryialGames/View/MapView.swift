@@ -8,6 +8,8 @@ struct MapView: View {
     @State private var showComingSoon = false
     @Query(sort: \Level.order) private var levels: [Level]
     @Environment(\.modelContext) private var context
+    @AppStorage("avatarCharacter") private var character: AvatarCharacter = .boy
+    @ObservedObject private var avatarStore = AvatarStore.shared
 
     // أماكن المراحل كنسبة من عرض وارتفاع الشاشة (مأخوذة من السكتش)
     private let spots: [CGPoint] = [
@@ -18,6 +20,14 @@ struct MapView: View {
         CGPoint(x: 0.140, y: 0.643)
     ]
 
+    // تظهر المستويات الخمسة دايماً، حتى لو البيانات ما تحمّلت
+    private var titles: [String] {
+        let defaults = ["١. عدّ معي", "٢. اعرف الريال", "٣. أغلى أو أرخص؟", "٤. ادفع بريال زيادة", "٥. السلة"]
+        return defaults.enumerated().map { index, title in
+            levels.first { $0.order == index + 1 }?.title ?? title
+        }
+    }
+
     var body: some View {
         levelButtons
             .background {
@@ -26,6 +36,7 @@ struct MapView: View {
                     .scaledToFill()
             }
             .overlay(alignment: .bottom) { missionCard }
+            .overlay { characterLayer }
             .overlay(alignment: .top) { topBar }
             .ignoresSafeArea()
             .fullScreenCover(isPresented: $viewModel.showSettings, onDismiss: { viewModel = ViewModel() }) {
@@ -42,9 +53,41 @@ struct MapView: View {
             }
     }
 
+    private var characterLayer: some View {
+        GeometryReader { screen in
+            let w = screen.size.width
+            let h = screen.size.height
+
+            // الشخصية: أسفلها على حافة الشاشة
+            AvatarView(character: character, photo: avatarStore.photo)
+                .frame(width: w * 0.22, height: h * 0.45, alignment: .bottom)
+                .position(x: w * 0.876, y: h * 0.775)
+
+            // فقاعة الكلام
+            Text("يلا نجهّز فلوسنا!")
+                .font(.system(size: 24))
+                .foregroundStyle(Color.text)
+                .frame(width: w * 0.26, height: h * 0.1)
+                .background {
+                    RoundedRectangle(cornerRadius: 24)
+                        .fill(Color.card)
+                        .shadow(color: Color.lilac, radius: 0, y: 6)
+                }
+                .overlay(alignment: .bottom) {
+                    Image(systemName: "arrowtriangle.down.fill")
+                        .font(.system(size: 30))
+                        .foregroundStyle(Color.card)
+                        .offset(x: w * 0.03, y: 24)
+                }
+                .position(x: w * 0.845, y: h * 0.46)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .allowsHitTesting(false)
+    }
+
     private var levelButtons: some View {
         GeometryReader { screen in
-            ForEach(Array(levels.prefix(5).enumerated()), id: \.element.id) { index, level in
+            ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
                 let state = viewModel.state(of: index + 1)
                 let isDone: Bool = state == .done
                 let isCurrent: Bool = state == .current
@@ -89,7 +132,7 @@ struct MapView: View {
                 }
                 .allowsHitTesting(state != .locked)
                 .overlay(alignment: .bottom) {
-                    Text(level.title)
+                    Text(title)
                         .font(.system(size: 18))
                         .foregroundStyle(.white)
                         .fixedSize()
@@ -102,7 +145,7 @@ struct MapView: View {
 
     @ViewBuilder
     private var missionCard: some View {
-        if levels.count >= viewModel.selectedOrder {
+        if titles.indices.contains(viewModel.selectedOrder - 1) {
             HStack(spacing: 24) {
                 Button {
                     if viewModel.selectedOrder == 1 {
@@ -127,7 +170,7 @@ struct MapView: View {
                     Text("مهمتك الآن")
                         .font(.system(size: 16))
                         .foregroundStyle(.gray)
-                    Text(viewModel.shortTitle(levels[viewModel.selectedOrder - 1].title))
+                    Text(viewModel.shortTitle(titles[viewModel.selectedOrder - 1]))
                         .font(.system(size: 24, weight: .bold))
                         .foregroundStyle(Color.text)
                 }

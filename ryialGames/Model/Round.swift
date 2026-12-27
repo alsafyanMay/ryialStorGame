@@ -8,7 +8,14 @@ final class Round {
     var number: Int
     var hint: String
     var correctAnswer: String
-    var isCompleted: Bool = false
+
+    var type: String = ""          // count, pay, compare, identify, shop
+    var instruction: String = ""
+    var question: String = ""
+    var options: [String] = []
+    var itemCount: Int = 1
+    var explanation: String = ""
+    var moneyId: UUID?             // لمستوى اعرف الريال
 
     @Relationship(inverse: \Level.rounds)
     var level: Level?
