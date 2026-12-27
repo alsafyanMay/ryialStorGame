@@ -4,10 +4,11 @@ import SwiftData
 @Model
 final class Voice {
     @Attribute(.unique) var id: UUID
-    var levelId: UUID
-    var key: String
+    var scope: String          // "global", "homepage", "wallet", "level"
+    var levelId: UUID?         // nil للأصوات العامة أو الخاصة بالرئيسية/المحفظة
+    var key: String            // مثال: "wallet_open", "home_welcome", "speaker_repeat"
     var text: String
-    var audio: String
+    var audio: String          // اسم ملف الصوت أو مساره
 
     @Relationship(inverse: \ParentProfile.voices)
     var parent: ParentProfile?
@@ -17,7 +18,8 @@ final class Voice {
 
     init(
         id: UUID = UUID(),
-        levelId: UUID,
+        scope: String = "level",
+        levelId: UUID? = nil,
         key: String,
         text: String,
         audio: String,
@@ -25,6 +27,7 @@ final class Voice {
         level: Level? = nil
     ) {
         self.id = id
+        self.scope = scope
         self.levelId = levelId
         self.key = key
         self.text = text
