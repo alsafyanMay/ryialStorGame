@@ -69,9 +69,10 @@ struct RiyalGameView: View {
                     // MARK: Bottom Shelf Products
 
                     HStack(spacing: 13) {
-                        productImage("chipsImage", width: 55, height: 70)
-                        productImage("kinderImage", width: 55, height: 70)
-                        productImage("oreoImage", width: 55, height: 70)
+                        productImage("chipsImage", width: 50, height: 120)
+                            .offset(y: -12)
+                        productImage("kinderImage", width: 50, height: 55)
+                        productImage("oreoImage", width: 70, height: 70)
                     }
                     .rotationEffect(.degrees(-2))
                     .position(x: 135, y: 345)
