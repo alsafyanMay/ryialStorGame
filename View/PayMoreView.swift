@@ -1,3 +1,4 @@
+
 import SwiftUI
 
 struct PayMoreView: View {
@@ -75,7 +76,7 @@ struct PayMoreView: View {
                             .shadow(color: purple.opacity(0.2), radius: 2, y: 3)
                     }
                     .buttonStyle(.plain)
-                    .position(x: 75, y: 105)
+                    .position(x: 65, y: 60)
 
                     // Back Button
                     Button {} label: {
@@ -85,33 +86,37 @@ struct PayMoreView: View {
                         }
                         .font(.system(size: 20))
                         .foregroundColor(purple)
-                        .padding(.horizontal, 25)
-                        .frame(height: 48)
+                        .frame(width: 120, height: 48)
                         .background(.white)
                         .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .position(x: 920, y: 105)
+                    .position(x: 920, y: 60)
 
                     // Customer Question
-                    HStack(spacing: 15) {
+                    HStack(spacing: 0) {
+                        Spacer()
+
                         Text("وش الأرخص؟")
+                            .offset(x: 40)
                             .font(.system(size: 25))
                             .foregroundColor(purple)
+
+                        Spacer()
 
                         Image("customerImage")
                             .resizable()
                             .scaledToFit()
                             .frame(width: 55, height: 55)
-                            .clipShape(Circle())
+                            .padding(.trailing, 15)
                     }
-                    .padding(.horizontal, 15)
-                    .frame(height: 75)
+                    .frame(width: 330, height: 75)
                     .background(.white)
                     .clipShape(Capsule())
                     .shadow(color: purple.opacity(0.2), radius: 3, y: 4)
                     .position(x: 760, y: 150)
-
+                    
+                    
                     // Product Cards
                     HStack(spacing: 35) {
                         ForEach(vm.products) { product in
