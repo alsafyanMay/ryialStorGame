@@ -4,6 +4,13 @@ struct ParentSettingsView: View {
 
     @State private var viewModel = ViewModel()
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var avatarStore = AvatarStore.shared
+    @AppStorage("avatarCharacter") private var character: AvatarCharacter = .boy
+
+    /// الشخصية حسب الجنس المختار
+    private var selectedCharacter: AvatarCharacter {
+        viewModel.gender == "بنت" ? .girl : .boy
+    }
 
     var body: some View {
         ScrollView {
@@ -24,13 +31,16 @@ struct ParentSettingsView: View {
         .foregroundStyle(Color.text)
         .font(.title3)
         .environment(\.layoutDirection, .rightToLeft)
-        .alert("الاسم", isPresented: $viewModel.showName) {
-            TextField("الاسم", text: $viewModel.name)
-            Button("تم") { }
+        .sheet(isPresented: $viewModel.showName) {
+            PlayerProfileView(name: $viewModel.name,
+                              gender: $viewModel.gender,
+                              genders: viewModel.genders)
         }
         .alert("نبدأ من جديد؟", isPresented: $viewModel.showReset) {
             Button("نعم، نبدأ من جديد", role: .destructive) {
                 viewModel.reset()
+                avatarStore.remove()
+                character = selectedCharacter
             }
             Button("إلغاء", role: .cancel) { }
         } message: {
@@ -62,6 +72,7 @@ struct ParentSettingsView: View {
 
                 Button {
                     viewModel.save()
+                    character = selectedCharacter
                     dismiss()
                 } label: {
                     Label("حفظ", systemImage: "checkmark")
@@ -96,11 +107,10 @@ struct ParentSettingsView: View {
                 viewModel.showName = true
             } label: {
                 HStack(spacing: 16) {
-                    Image(systemName: "person")
-                        .foregroundStyle(Color.button)
-                        .frame(width: 48, height: 48)
-                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
-                    Text("الاسم")
+                    AvatarView(character: selectedCharacter,
+                               photo: avatarStore.photo)
+                        .frame(width: 60)
+                    Text("ملف اللاعب")
                     Spacer()
                     Text(viewModel.name)
                         .foregroundStyle(.secondary)
@@ -120,24 +130,6 @@ struct ParentSettingsView: View {
                 Spacer()
                 Text(viewModel.progressText)
                     .foregroundStyle(.secondary)
-            }
-
-            Divider()
-
-            HStack(spacing: 16) {
-                Image(systemName: "person.2")
-                    .foregroundStyle(Color.button)
-                    .frame(width: 48, height: 48)
-                    .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
-                Text("الجنس")
-                Spacer()
-                Picker("الجنس", selection: $viewModel.gender) {
-                    ForEach(viewModel.genders, id: \.self) { gender in
-                        Text(gender)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 180)
             }
         }
         .padding(.horizontal, 24)

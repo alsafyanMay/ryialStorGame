@@ -160,24 +160,22 @@ class ViewModel {
          }
      }
     func loadStars(context: ModelContext) {
-            let descriptor = FetchDescriptor<Round>(
-                predicate: #Predicate { $0.isCompleted == true }
-            )
-            let completed = (try? context.fetchCount(descriptor)) ?? 0
-            stars = completed * starsPerRound
-        }
+        let descriptor = FetchDescriptor<LevelTrack>()
+        let tracks = (try? context.fetch(descriptor)) ?? []
+        let completed = tracks.reduce(0) { $0 + $1.completedRounds }
+        stars = completed * starsPerRound
+    }
 
-        func finishRound(_ round: Round, context: ModelContext) {
-            guard !round.isCompleted else { return } // ما تنحسب مرتين
+    func finishRound(in track: LevelTrack, context: ModelContext) {
+        track.completedRounds += 1
 
-            round.isCompleted = true
-            do {
-                try context.save()
-                loadStars(context: context)
-            } catch {
-                round.isCompleted = false
-                print("فشل حفظ الجولة: \(error)")
-            }
+        do {
+            try context.save()
+            loadStars(context: context)
+        } catch {
+            track.completedRounds -= 1
+            print("فشل حفظ الجولة: \(error)")
         }
+    }
     
 }
