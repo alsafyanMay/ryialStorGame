@@ -7,6 +7,8 @@ struct MapView: View {
     @State private var showCountGame = false
     @State private var showComingSoon = false
     @State private var showLevel5 = false
+    /// المستوى اللي ينفتح بعد ما تتقفل اللعبة الحالية.
+    @State private var nextOrder: Int?
     @Query(sort: \Level.order) private var levels: [Level]
     @Environment(\.modelContext) private var context
     @AppStorage("avatarCharacter") private var character: AvatarCharacter = .boy
@@ -46,8 +48,9 @@ struct MapView: View {
             .fullScreenCover(isPresented: $showCountGame, onDismiss: {
                 viewModel = ViewModel()
                 viewModel.loadStars(context: context)
+                openNext()
             }) {
-                CountGameView()
+                CountGameView(onCompleted: { viewModel.complete(1) }, onNextLevel: { nextOrder = 2 })
             }
             .fullScreenCover(isPresented: $showComingSoon) {
                 ComingSoonView()
@@ -55,6 +58,22 @@ struct MapView: View {
             .fullScreenCover(isPresented: $showLevel5) {
                 Level5(onExit: { showLevel5 = false }, onCompleted: { _ in viewModel.complete(5) })
             }
+    }
+
+    /// يفتح لعبة المستوى. كل لعبة جديدة تنضاف هنا بس.
+    private func open(_ order: Int) {
+        switch order {
+        case 1: showCountGame = true
+        case 5: showLevel5 = true
+        default: showComingSoon = true
+        }
+    }
+
+    private func openNext() {
+        guard let order = nextOrder else { return }
+        nextOrder = nil
+        viewModel.select(order)
+        open(order)
     }
 
     private var characterLayer: some View {
@@ -110,13 +129,7 @@ struct MapView: View {
 
                 Button {
                     viewModel.select(index + 1)
-                    if index == 0 {
-                        showCountGame = true
-                    } else if index == 4 {
-                        showLevel5 = true
-                    } else {
-                        showComingSoon = true
-                    }
+                    open(index + 1)
                 } label: {
                     Image(systemName: viewModel.icons[index])
                         .font(.system(size: isCurrent ? 44 : 32))
@@ -156,13 +169,7 @@ struct MapView: View {
         if titles.indices.contains(viewModel.selectedOrder - 1) {
             HStack(spacing: 24) {
                 Button {
-                    if viewModel.selectedOrder == 1 {
-                        showCountGame = true
-                    } else if viewModel.selectedOrder == 5 {
-                        showLevel5 = true
-                    } else {
-                        showComingSoon = true
-                    }
+                    open(viewModel.selectedOrder)
                 } label: {
                     HStack(spacing: 14) {
                         Text("يلا نبدأ")

@@ -28,10 +28,6 @@ nonisolated enum BasketTexts {
 
     static func name(_ stage: BasketGame.Stage) -> String { "المرحلة \(number(stage.rawValue))" }
 
-    static func title(_ phase: BasketGame.Phase) -> String {
-        phase == .shopping ? "يلا نروح البقالة" : "عند الكاشير"
-    }
-
     static func place(of item: BasketGame.Item) -> String {
         item.shelf == .fridge ? "نلقى \(item.name) في الثلاجة" : "نلقى \(item.name) في رف \(item.shelf.rawValue)"
     }

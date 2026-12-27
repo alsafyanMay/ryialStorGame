@@ -2,6 +2,11 @@ import SwiftUI
 import AVFoundation
 
 struct CountGameView: View {
+    /// خلصت اللعبة.
+    var onCompleted: () -> Void = {}
+    /// زر «المستوى التالي» في صفحة التحفيز.
+    var onNextLevel: () -> Void = {}
+
     @State private var viewModel = CountGameViewModel()
     @State private var audioPlayer: AVAudioPlayer?
     @Environment(\.dismiss) private var dismiss
@@ -36,6 +41,21 @@ struct CountGameView: View {
                                 retryModal
                                     .transition(.opacity)
                             }
+
+                // بعد آخر سؤال: صفحة التحفيز
+                if viewModel.isStageComplete {
+                    GameRewardView(message: "عدّينا كل العلب",
+                                   onHome: { dismiss() },
+                                   onPlayAgain: { viewModel = CountGameViewModel() },
+                                   onNextLevel: {
+                                       onNextLevel()
+                                       dismiss()
+                                   })
+                        .transition(.opacity)
+                }
+            }
+            .onChange(of: viewModel.isStageComplete) { _, isComplete in
+                if isComplete { onCompleted() }
             }
             .environment(\.layoutDirection, .rightToLeft)
         }
@@ -83,7 +103,7 @@ struct CountGameView: View {
             ZStack {
                 // كبسولة العنوان والشرطات بالمنتصف تماماً
                 HStack(spacing: 16) {
-                    Text("عدّ معي")
+                    Text(Level.title(order: 1))
                         .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
 

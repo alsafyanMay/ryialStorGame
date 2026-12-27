@@ -11,14 +11,18 @@ import SwiftUI
 
 /// تنفتح بعد أي لعبة:
 ///
-///     GameRewardView(message: "اشترينا من البقالة", onHome: { ... }, onPlayAgain: { ... })
+///     GameRewardView(message: "عدّينا كل العلب", onHome: { ... }, onPlayAgain: { ... }, onNextLevel: { ... })
+///
+/// بدون `onNextLevel` (آخر مستوى) يصير الزر الكبير «نرجع للمدينة».
 struct GameRewardView: View {
     @StateObject private var viewModel: GameRewardViewModel
 
-    init(message: String, onHome: @escaping () -> Void, onPlayAgain: @escaping () -> Void) {
+    init(message: String, onHome: @escaping () -> Void, onPlayAgain: @escaping () -> Void,
+         onNextLevel: (() -> Void)? = nil) {
         _ = RewardFont.registerOnce
         _viewModel = StateObject(wrappedValue: GameRewardViewModel(
-            reward: GameReward(message: message), onHome: onHome, onPlayAgain: onPlayAgain))
+            reward: GameReward(message: message), onHome: onHome, onPlayAgain: onPlayAgain,
+            onNextLevel: onNextLevel))
     }
 
     var body: some View {
@@ -73,18 +77,20 @@ private struct RewardContent: View {
                 .rewardPlace(stars[i].0, stars[i].1, stars[i].2, stars[i].3)
             }
             RewardText(viewModel.reward.message, 28).rewardPlace(640, 428, 500, 42)
-            Button { viewModel.goHome() } label: {
+            Button { viewModel.mainTapped() } label: {
                 ZStack {
                     RewardCard(radius: 26, fill: RewardColor.deep, shadow: RewardColor.light, depth: 6)
                     HStack(spacing: 18) {
-                        RewardText("نرجع للمدينة", 28, color: .white)
+                        RewardText(viewModel.mainTitle, 28, color: .white)
                         RewardChevron().stroke(Color.white, style: StrokeStyle(lineWidth: 3.3, lineCap: .round, lineJoin: .round, dash: [])).frame(width: 8, height: 16)
+                            // «التالي» يأشر لليسار، والرجوع لليمين
+                            .rotationEffect(.degrees(viewModel.hasNextLevel ? 180 : 0))
                     }
                 }
             }
             .buttonStyle(RewardPressStyle())
             .rewardPlace(680, 490, 420, 80)
-            .accessibilityLabel("نرجع للمدينة")
+            .accessibilityLabel(viewModel.mainTitle)
             Button { viewModel.playAgain() } label: {
                 ZStack {
                     RoundedRectangle(cornerRadius: 26).fill(RewardColor.tint)
@@ -221,6 +227,10 @@ private enum RewardFont {
     }()
 }
 
-#Preview("صفحة التحفيز", traits: .landscapeLeft) {
+#Preview("فيه مستوى تالي", traits: .landscapeLeft) {
+    GameRewardView(message: "عدّينا كل العلب", onHome: {}, onPlayAgain: {}, onNextLevel: {})
+}
+
+#Preview("آخر مستوى", traits: .landscapeLeft) {
     GameRewardView(message: "اشترينا من البقالة", onHome: {}, onPlayAgain: {})
 }

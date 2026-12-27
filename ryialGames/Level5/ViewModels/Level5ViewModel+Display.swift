@@ -33,7 +33,11 @@ extension Level5ViewModel {
 
     var phase: BasketGame.Phase { game.phase }
     var popup: BasketGame.Popup? { game.popup }
-    var title: String { showsHelp ? "لولو تعلّمنا" : BasketTexts.title(game.phase) }
+    var title: String {
+        if showsHelp { return "لولو تعلّمنا" }
+        // اسم اللعبة من الداتا بيس
+        return game.phase == .shopping ? Level.title(order: 5) : "عند الكاشير"
+    }
     var totalText: String { BasketTexts.price(game.total) + " ريال" }
     var stage: BasketGame.Stage { game.stage }
     /// زر صفحة الكيس: «المرحلة ٢»، وفي آخر مرحلة «التالي».
