@@ -1,10 +1,7 @@
 //
 //  NextRiyalViewModel.swift
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
-//
-//  Holds the state, handles taps, and decides what Lulu writes.
-//  No colors or layout here: that is the view's job.
-//
+//  Hadeel Awaji
 
 import Observation
 import UIKit
@@ -37,6 +34,9 @@ final class NextRiyalViewModel {
     /// Internal, not private, so a test can wait for the popup.
     @ObservationIgnored private(set) var popupTask: Task<Void, Never>?
     @ObservationIgnored private let popupDelay: Duration
+
+    /// The team's recorded voices, handed in by the view (it has the @Query).
+    @ObservationIgnored var voices: [Voice] = []
 
     /// Why a `nil` default: default values can run outside the main actor, but
     /// the body of this init always runs on it, so we read the rounds there.
@@ -84,8 +84,14 @@ final class NextRiyalViewModel {
 
     // MARK: - Screen life
 
-    /// Cancels the pending popup when the learner leaves.
-    func stop() { popupTask?.cancel() }
+    /// Cancels the pending popup and the voice when the learner leaves.
+    func stop() {
+        popupTask?.cancel()
+        VoicePlayer.shared.stop()
+    }
+
+    /// Lulu reads the question of the current round.
+    func playQuestion() { playVoice("q") }
 
     // MARK: - Taps
 
@@ -106,7 +112,9 @@ final class NextRiyalViewModel {
 
         switch phase {
         case .overpaid: showPopupSoon()
-        case .correct: announce("صح! \(luluLine)")
+        case .correct:
+            announce("صح! \(luluLine)")
+            playVoice("right")
         case .empty, .paying: announce(luluLine)
         }
     }
@@ -151,8 +159,11 @@ final class NextRiyalViewModel {
         announce(luluLine)
     }
 
-    /// The speaker button. Silent until the team's sounds are added in `announce`.
-    func repeatLine() { announce(luluLine) }
+    /// The speaker button: Lulu reads the question again.
+    func repeatLine() {
+        announce(luluLine)
+        playVoice("q")
+    }
 
     /// "نجرب": takes back only the notes. Correct coins stay, because
     /// losing good work feels like a punishment.
@@ -179,6 +190,7 @@ final class NextRiyalViewModel {
         slots = Array(repeating: nil, count: target)
         clearHelp()
         announce(luluLine)
+        playVoice("q")
     }
 
     // MARK: - Helpers
@@ -188,6 +200,12 @@ final class NextRiyalViewModel {
     private func announce(_ text: String) {
         guard UIAccessibility.isVoiceOverRunning else { return }
         UIAccessibility.post(notification: .announcement, argument: text)
+    }
+
+    /// Plays "lvl4_round1_q", "lvl4_round1_right", "lvl4_round1_wrong"...
+    /// The keys and file names are in the team's SeedData.
+    private func playVoice(_ part: String) {
+        VoicePlayer.shared.play(key: "lvl4_round\(roundIndex + 1)_\(part)", voices: voices)
     }
 
     private func clearHelp() {
@@ -203,6 +221,7 @@ final class NextRiyalViewModel {
             guard !Task.isCancelled, let self, self.phase == .overpaid else { return }
             self.isPopupVisible = true
             self.announce("\(self.popupTitle). \(self.popupMessage)")
+            self.playVoice("wrong")
         }
     }
 }

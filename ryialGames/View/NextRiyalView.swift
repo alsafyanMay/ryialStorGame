@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import SwiftData
 import UIKit
 
 struct NextRiyalView: View {
@@ -11,6 +12,7 @@ struct NextRiyalView: View {
     private let onFinish: () -> Void
 
     @State private var viewModel = NextRiyalViewModel()
+    @Query private var voices: [Voice]
     @Namespace private var money
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -53,6 +55,11 @@ struct NextRiyalView: View {
         .sensoryFeedback(trigger: viewModel.phase) { _, new in
             new == .correct ? .success : nil // nothing on a mistake
         }
+        .onAppear {
+            viewModel.voices = voices
+            viewModel.playQuestion()
+        }
+        .onChange(of: voices) { viewModel.voices = voices }
         .onDisappear { viewModel.stop() }
     }
 
@@ -851,4 +858,5 @@ private enum Palette {
 
 #Preview("Landscape", traits: .landscapeLeft) {
     NextRiyalView()
+        .modelContainer(for: [Level.self, Voice.self], inMemory: true)
 }

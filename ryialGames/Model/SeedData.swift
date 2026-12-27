@@ -64,9 +64,22 @@ enum SeedData {
         (nil, "lvl2_intro", "كفو! الحين نتعرف على الريال. اضغط يلا نبدأ.", "level2-starting"),
         (nil, "lvl3_intro", "يا سلام! الحين نشوف وش الأغلى ووش الأرخص. اضغط يلا نبدأ.", "level3-starting"),
         (nil, "lvl4_intro", "بطل! الحين نتدرب ندفع بريال زيادة. اضغط يلا نبدأ.", "level4-starting"),
-        (nil, "lvl5_intro", "مبدع! وصلنا لآخر مهمة: السلة. اضغط يلا نبدأ.", "level5-starting")
+        (nil, "lvl5_intro", "مبدع! وصلنا لآخر مهمة: السلة. اضغط يلا نبدأ.", "level5-starting"),
+
+        // المستوى ٤: ادفع بريال زيادة
+        (4, "lvl4_round1_q", "الشيبس بريال ونص. كم ندفع؟", "level4-round1-q"),
+        (4, "lvl4_round1_right", "صح! أحسنت. دفعنا ريالين.", "level4-round1-right"),
+        (4, "lvl4_round1_wrong", "هذي أكثر من السعر. نبي ريالين بس، نجرب مرة ثانية.", "level4-round1-wrong"),
+        (4, "lvl4_round2_q", "الشيبس بريالين ونص. كم ندفع؟", "level4-round2-q"),
+        (4, "lvl4_round2_right", "صح! أحسنت. دفعنا ثلاث ريالات.", "level4-round2-right"),
+        (4, "lvl4_round2_wrong", "هذي أكثر من السعر. نبي ثلاث ريالات بس، نجرب مرة ثانية.", "level4-round2-wrong"),
+        (4, "lvl4_round3_q", "الشيبس بثلاث ريالات ونص. كم ندفع؟", "level4-round3-q"),
+        (4, "lvl4_round3_right", "صح! أحسنت. دفعنا أربع ريالات.", "level4-round3-right"),
+        (4, "lvl4_round3_wrong", "هذي أكثر من السعر. نبي أربع ريالات بس، نجرب مرة ثانية.", "level4-round3-wrong"),
+        (4, "lvl4_round4_q", "الشيبس بأربع ريالات ونص. كم ندفع؟", "level4-round4-q"),
+        (4, "lvl4_round4_right", "صح! أحسنت. دفعنا خمس ريالات.", "level4-round4-right"),
+        (4, "lvl4_round4_wrong", "هذي أكثر من السعر. نبي خمس ريالات بس، نجرب مرة ثانية.", "level4-round4-wrong"),
     ]
-    
 
     static let rounds: [RoundRow] = [
         RoundRow(level: 1, number: 1, type: "count", question: "كم العدد؟",

@@ -3,7 +3,7 @@
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
 //
 //  The facts and the rule of the game. No SwiftUI here, so it is easy to test.
-//
+//  Hadeel Awaji
 
 import Foundation
 
