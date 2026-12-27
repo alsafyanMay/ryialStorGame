@@ -2,12 +2,13 @@
 //  RiyalGameView.swift
 //  ryialGames
 //
-//  Created by Amal Alqahtani on 14/07/1448 AH.
-//
+//  Created by Amal Alqahtani
+
 
 import SwiftUI
 
 struct RiyalGameView: View {
+
     @StateObject private var vm = RiyalGameViewModel()
 
     private let purple = Color(
@@ -29,6 +30,7 @@ struct RiyalGameView: View {
     )
 
     var body: some View {
+
         GeometryReader { geometry in
 
             let canvasWidth: CGFloat = 1024
@@ -40,6 +42,7 @@ struct RiyalGameView: View {
             )
 
             ZStack {
+
                 Color.black
 
                 ZStack {
@@ -58,10 +61,12 @@ struct RiyalGameView: View {
                     // MARK: Top Shelf Products
 
                     HStack(spacing: 9) {
+
                         productImage("juiceImage", width: 39, height: 76)
                         productImage("kinzaImage", width: 39, height: 76)
                         productImage("waterImage", width: 39, height: 76)
                         productImage("colaImage", width: 39, height: 76)
+
                     }
                     .rotationEffect(.degrees(-2))
                     .position(x: 140, y: 225)
@@ -69,10 +74,14 @@ struct RiyalGameView: View {
                     // MARK: Bottom Shelf Products
 
                     HStack(spacing: 13) {
+
                         productImage("chipsImage", width: 50, height: 120)
                             .offset(y: -12)
+
                         productImage("kinderImage", width: 50, height: 55)
+
                         productImage("oreoImage", width: 70, height: 70)
+
                     }
                     .rotationEffect(.degrees(-2))
                     .position(x: 135, y: 345)
@@ -80,6 +89,7 @@ struct RiyalGameView: View {
                     // MARK: Progress Bar
 
                     HStack(spacing: 10) {
+
                         ForEach(
                             0..<vm.questions.count,
                             id: \.self
@@ -109,27 +119,17 @@ struct RiyalGameView: View {
                     )
                     .position(x: 512, y: 55)
 
-                    // MARK: Help and Sound
+                    // MARK: Sound Button
 
-                    HStack(spacing: 12) {
-
-                        CircleButton(
-                            icon: "questionmark.circle",
-                            color: purple
-                        ) {
-                            vm.showHelp = true
-                        }
-
-                        CircleButton(
-                            icon: vm.isSoundOn
-                            ? "speaker.wave.2.fill"
-                            : "speaker.slash.fill",
-                            color: purple
-                        ) {
-                            vm.toggleSound()
-                        }
+                    CircleButton(
+                        icon: vm.isSoundOn
+                        ? "speaker.wave.2.fill"
+                        : "speaker.slash.fill",
+                        color: purple
+                    ) {
+                        vm.toggleSound()
                     }
-                    .position(x: 90, y: 55)
+                    .position(x: 65, y: 55)
 
                     // MARK: Back Button
 
@@ -138,7 +138,9 @@ struct RiyalGameView: View {
                     } label: {
 
                         HStack(spacing: 12) {
+
                             Text("رجوع")
+
                             Image(systemName: "chevron.right")
                         }
                         .font(.system(size: 21))
@@ -184,7 +186,6 @@ struct RiyalGameView: View {
                         .frame(width: 230, height: 290)
                         .position(x: 510, y: 365)
 
-
                     // MARK: Desk and Computer
 
                     Image("deskImage")
@@ -193,15 +194,7 @@ struct RiyalGameView: View {
                         .frame(width: canvasWidth, height: 343)
                         .position(x: 512, y: 460)
 
-
-                    // Amount shown on the computer screen
-
-                    Text("\(amountText(vm.question.correctAnswer)) ريال")
-                        .font(.system(size: 27))
-                        .foregroundColor(.black)
-                        .frame(width: 130, height: 82)
-                        .multilineTextAlignment(.center)
-                        .position(x: 876, y: 354)                    // Amount shown on the computer screen
+                    // MARK: Amount on Computer
 
                     Text("\(amountText(vm.question.correctAnswer)) ريال")
                         .font(.system(size: 27))
@@ -241,11 +234,15 @@ struct RiyalGameView: View {
                     if vm.selectedAnswer == vm.question.correctAnswer {
 
                         Button {
+
                             vm.nextQuestion()
+
                         } label: {
 
                             HStack(spacing: 8) {
+
                                 Text("التالي")
+
                                 Image(systemName: "arrow.left")
                             }
                             .font(
@@ -269,13 +266,10 @@ struct RiyalGameView: View {
                         feedbackPopup
                     }
 
-                    if vm.showHelp {
-                        helpPopup
-                    }
-
                     if vm.showFinished {
                         finishedPopup
                     }
+
                 }
                 .frame(
                     width: canvasWidth,
@@ -314,12 +308,14 @@ struct RiyalGameView: View {
     func amountText(_ amount: Int) -> String {
 
         switch amount {
+
         case 1: return "١"
         case 2: return "٢"
         case 5: return "٥"
         case 10: return "١٠"
         case 50: return "٥٠"
         case 100: return "١٠٠"
+
         default: return "\(amount)"
         }
     }
@@ -419,7 +415,9 @@ struct RiyalGameView: View {
                 } label: {
 
                     HStack(spacing: 10) {
+
                         Text("نجرب")
+
                         Image(systemName: "arrow.clockwise")
                     }
                     .font(.system(size: 23, weight: .semibold))
@@ -431,45 +429,6 @@ struct RiyalGameView: View {
             }
             .padding(25)
             .frame(width: 430, height: 400)
-            .background(.white)
-            .cornerRadius(30)
-        }
-        .frame(width: 1024, height: 768)
-    }
-
-    // MARK: Help Popup
-
-    var helpPopup: some View {
-
-        ZStack {
-
-            Color.black.opacity(0.6)
-
-            VStack(spacing: 20) {
-
-                Image(systemName: "lightbulb.fill")
-                    .font(.system(size: 55))
-                    .foregroundColor(gold)
-
-                Text("مساعدة")
-                    .font(.system(size: 30, weight: .bold))
-
-                Text("انظري إلى قيمة النقود المعروضة، ثم اختاري الإجابة الصحيحة.")
-                    .font(.system(size: 22))
-                    .multilineTextAlignment(.center)
-
-                Button("إغلاق") {
-                    vm.showHelp = false
-                }
-                .font(.system(size: 22))
-                .foregroundColor(.white)
-                .padding(.horizontal, 45)
-                .padding(.vertical, 12)
-                .background(purple)
-                .cornerRadius(20)
-            }
-            .padding(30)
-            .frame(width: 470, height: 330)
             .background(.white)
             .cornerRadius(30)
         }
