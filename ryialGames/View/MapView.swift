@@ -6,6 +6,7 @@ struct MapView: View {
     @State private var viewModel = ViewModel()
     @State private var showCountGame = false
     @State private var showComingSoon = false
+    @State private var showLevel5 = false
     @Query(sort: \Level.order) private var levels: [Level]
     @Environment(\.modelContext) private var context
     @AppStorage("avatarCharacter") private var character: AvatarCharacter = .boy
@@ -51,6 +52,9 @@ struct MapView: View {
             .fullScreenCover(isPresented: $showComingSoon) {
                 ComingSoonView()
             }
+            .fullScreenCover(isPresented: $showLevel5) {
+                Level5(onExit: { showLevel5 = false }, onCompleted: { _ in viewModel.complete(5) })
+            }
     }
 
     private var characterLayer: some View {
@@ -91,6 +95,8 @@ struct MapView: View {
                 let state = viewModel.state(of: index + 1)
                 let isDone: Bool = state == .done
                 let isCurrent: Bool = state == .current
+                // المستوى ٥ مفتوح للتجربة. نشيل index == 4 إذا نبيه ينقفل لين تخلص اللي قبله.
+                let isOpen: Bool = state != .locked || index == 4
                 let x: CGFloat = screen.size.width * spots[index].x
                 let y: CGFloat = screen.size.height * spots[index].y
                 let size: CGFloat = isCurrent ? 102 : 82
@@ -98,7 +104,7 @@ struct MapView: View {
                 let iconColor: Color = isDone ? Color.greenText : Color.button
                 let fillColor: Color = isDone ? Color("GreenColor").mix(with: .white, by: 0.85) : isCurrent ? Color.card : Color.lightLilac
                 let ringColor: Color = isDone ? Color("GreenColor") : isCurrent ? Color.gold : Color.lilac
-                let badgeIcon: String = isDone ? "checkmark" : "lock"
+                let badgeIcon: String = isDone ? "checkmark" : isOpen ? "lock.open" : "lock"
                 let badgeFill: Color = isDone ? Color.greenText : Color.white
                 let badgeColor: Color = isDone ? Color.white : Color.button
 
@@ -106,6 +112,8 @@ struct MapView: View {
                     viewModel.select(index + 1)
                     if index == 0 {
                         showCountGame = true
+                    } else if index == 4 {
+                        showLevel5 = true
                     } else {
                         showComingSoon = true
                     }
@@ -130,7 +138,7 @@ struct MapView: View {
                             }
                         }
                 }
-                .allowsHitTesting(state != .locked)
+                .allowsHitTesting(isOpen)
                 .overlay(alignment: .bottom) {
                     Text(title)
                         .font(.system(size: 18))
@@ -150,6 +158,8 @@ struct MapView: View {
                 Button {
                     if viewModel.selectedOrder == 1 {
                         showCountGame = true
+                    } else if viewModel.selectedOrder == 5 {
+                        showLevel5 = true
                     } else {
                         showComingSoon = true
                     }

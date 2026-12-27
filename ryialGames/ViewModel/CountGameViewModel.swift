@@ -11,11 +11,11 @@ import Observation
 class CountGameViewModel {
     // قائمة أسئلة المرحلة (5 أسئلة مطابقة لشرطات التقدّم)
     let questions: [CountQuestion] = [
-        CountQuestion(totalItems: 4, options: ["٣", "٤"], correctAnswer: "٤", imageName: "WaterBottle", unitName: "علب"),
-        CountQuestion(totalItems: 2, options: ["٢", "٣"], correctAnswer: "٢", imageName: "WaterBottle", unitName: "علب"),
-        CountQuestion(totalItems: 3, options: ["٣", "٤"], correctAnswer: "٣", imageName: "WaterBottle", unitName: "علب"),
-        CountQuestion(totalItems: 5, options: ["٤", "٥"], correctAnswer: "٥", imageName: "WaterBottle", unitName: "علب"),
-        CountQuestion(totalItems: 3, options: ["٢", "٣"], correctAnswer: "٣", imageName: "WaterBottle", unitName: "علب")
+        CountQuestion(totalItems: 4, options: ["٣", "٤"], correctAnswer: "٤", imageName: "l5_nova_water", unitName: "علب"),
+        CountQuestion(totalItems: 2, options: ["٢", "٣"], correctAnswer: "٢", imageName: "l5_nova_water", unitName: "علب"),
+        CountQuestion(totalItems: 3, options: ["٣", "٤"], correctAnswer: "٣", imageName: "l5_nova_water", unitName: "علب"),
+        CountQuestion(totalItems: 5, options: ["٤", "٥"], correctAnswer: "٥", imageName: "l5_nova_water", unitName: "علب"),
+        CountQuestion(totalItems: 3, options: ["٢", "٣"], correctAnswer: "٣", imageName: "l5_nova_water", unitName: "علب")
     ]
     
     var currentIndex: Int = 0
