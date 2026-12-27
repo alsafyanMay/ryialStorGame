@@ -7,8 +7,11 @@ struct MapView: View {
     @State private var showCountGame = false
     @State private var showComingSoon = false
     @State private var showLevel5 = false
+
     /// المستوى اللي ينفتح بعد ما تتقفل اللعبة الحالية.
     @State private var nextOrder: Int?
+    @Query private var voices: [Voice]
+
     @Query(sort: \Level.order) private var levels: [Level]
     @Environment(\.modelContext) private var context
     @AppStorage("avatarCharacter") private var character: AvatarCharacter = .boy
@@ -31,6 +34,36 @@ struct MapView: View {
         }
     }
 
+    // نص الفقاعة حسب المرحلة (من ١ إلى ٥)
+    private let bubbleTexts = [
+        "يلا نعدّ مع بعض!",
+        "يلا نتعرف على الريال!",
+        "أيهم أغلى؟",
+        "يلا نجهّز فلوسنا!",
+        "يلا نعبّي السلة!"
+    ]
+
+    private var bubbleText: String {
+        if (1...5).allSatisfy({ viewModel.state(of: $0) == .done }) { return "خلصنا كلها!" }
+        return bubbleTexts[min(max(viewModel.selectedOrder - 1, 0), bubbleTexts.count - 1)]
+    }
+
+    private var isGameOpen: Bool {
+        viewModel.showSettings || showCountGame || showComingSoon || showLevel5
+    }
+
+    private func speak() {
+        let allDone = (1...5).allSatisfy { viewModel.state(of: $0) == .done }
+        guard !allDone else { return }   // ما فيه صوت لـ "خلصنا كلها"
+
+        let level = viewModel.selectedOrder
+        var key = "lvl\(level)_intro"
+        if level == 1 {
+            key += character == .girl ? "_girl" : "_boy"
+        }
+        VoicePlayer.shared.play(key: key, context: context)
+    }
+
     var body: some View {
         levelButtons
             .background {
@@ -42,20 +75,41 @@ struct MapView: View {
             .overlay { characterLayer }
             .overlay(alignment: .top) { topBar }
             .ignoresSafeArea()
-            .fullScreenCover(isPresented: $viewModel.showSettings, onDismiss: { viewModel = ViewModel() }) {
+            .onAppear {
+                do {
+                    try DataSeeder.seed(context)
+                    try DataSeeder.seedVoices(context)
+                } catch {
+                    print("❌ خطأ في إضافة البيانات:", error)
+                }
+                print("الأصوات:", (try? context.fetchCount(FetchDescriptor<Voice>())) ?? -1)
+                speak()
+            }
+            .onChange(of: voices.count) { speak() }
+            .onChange(of: isGameOpen) { _, open in
+                if open { VoicePlayer.shared.stop() }
+            }
+            .fullScreenCover(isPresented: $viewModel.showSettings, onDismiss: {
+                viewModel = ViewModel()
+                speak()
+            }) {
                 ParentSettingsView()
             }
             .fullScreenCover(isPresented: $showCountGame, onDismiss: {
                 viewModel = ViewModel()
                 viewModel.loadStars(context: context)
+
+                if nextOrder == nil { speak() }
                 openNext()
+    
+
             }) {
                 CountGameView(onCompleted: { viewModel.complete(1) }, onNextLevel: { nextOrder = 2 })
             }
-            .fullScreenCover(isPresented: $showComingSoon) {
+            .fullScreenCover(isPresented: $showComingSoon, onDismiss: speak) {
                 ComingSoonView()
             }
-            .fullScreenCover(isPresented: $showLevel5) {
+            .fullScreenCover(isPresented: $showLevel5, onDismiss: speak) {
                 Level5(onExit: { showLevel5 = false }, onCompleted: { _ in viewModel.complete(5) })
             }
     }
@@ -87,8 +141,10 @@ struct MapView: View {
                 .position(x: w * 0.876, y: h * 0.775)
 
             // فقاعة الكلام
-            Text("يلا نجهّز فلوسنا!")
+            Text(bubbleText)
                 .font(.system(size: 24))
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
                 .foregroundStyle(Color.text)
                 .frame(width: w * 0.26, height: h * 0.1)
                 .background {
@@ -222,6 +278,7 @@ struct MapView: View {
             }
 
             Button {
+                speak()
             } label: {
                 Image(systemName: "speaker.wave.2")
                     .frame(width: 52, height: 52)

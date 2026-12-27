@@ -26,13 +26,6 @@ enum DataSeeder {
             levels.append(level)
         }
 
-        for (number, key, text, audio) in SeedData.voices {
-            let level = levels[number - 1]
-            let voice = Voice(levelId: level.id, key: key, text: text, audio: audio)
-            context.insert(voice)
-            voice.level = level
-        }
-
         for row in SeedData.rounds {
             let level = levels[row.level - 1]
             let round = Round(lvlId: level.id, number: row.number,
@@ -50,6 +43,20 @@ enum DataSeeder {
         }
 
         context.insert(ParentProfile(passcode: "1234"))
+        try context.save()
+    }
+
+    /// يضيف الأصوات الناقصة فقط، حتى لو باقي البيانات موجودة من قبل
+    static func seedVoices(_ context: ModelContext) throws {
+        let existing = Set(try context.fetch(FetchDescriptor<Voice>()).map(\.key))
+        let levels = try context.fetch(FetchDescriptor<Level>())
+
+        for (number, key, text, audio) in SeedData.voices where !existing.contains(key) {
+            let level = levels.first { $0.order == number }
+            let voice = Voice(levelId: level?.id, key: key, text: text, audio: audio)
+            context.insert(voice)
+            voice.level = level
+        }
         try context.save()
     }
 }

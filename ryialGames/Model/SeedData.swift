@@ -58,9 +58,15 @@ enum SeedData {
     ]
 
     // (رقم المستوى، الاسم، النص، الملف)
-    static let voices: [(Int, String, String, String)] = [
-        (1, "lvl1_intro", "هيا نعد", "lvl1_intro"),
+    static let voices: [(Int?, String, String, String)] = [
+        (nil, "lvl1_intro_boy", "أهلاً يا بطل! يلا نجهّز فلوسنا، لأن مهمتك الحين هي عدّ معي. اضغط يلا نبدأ.", "level1-for-boy"),
+        (nil, "lvl1_intro_girl", "أهلاً يا بطلة! يلا نجهّز فلوسنا، لأن مهمتك الحين هي عدّ معي. اضغط يلا نبدأ.", "level1-for-girl"),
+        (nil, "lvl2_intro", "كفو! الحين نتعرف على الريال. اضغط يلا نبدأ.", "level2-starting"),
+        (nil, "lvl3_intro", "يا سلام! الحين نشوف وش الأغلى ووش الأرخص. اضغط يلا نبدأ.", "level3-starting"),
+        (nil, "lvl4_intro", "بطل! الحين نتدرب ندفع بريال زيادة. اضغط يلا نبدأ.", "level4-starting"),
+        (nil, "lvl5_intro", "مبدع! وصلنا لآخر مهمة: السلة. اضغط يلا نبدأ.", "level5-starting")
     ]
+    
 
     static let rounds: [RoundRow] = [
         RoundRow(level: 1, number: 1, type: "count", question: "كم العدد؟",
