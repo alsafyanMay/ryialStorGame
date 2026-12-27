@@ -148,10 +148,15 @@ struct NextRiyalView: View {
                 Button {
                     animated { viewModel.next(onFinish: onFinish) }
                 } label: {
-                    Label("التالي", systemImage: "chevron.forward")
-                        .font(.title.weight(.medium))
-                        .foregroundStyle(Palette.button)
-                        .frame(minWidth: 400, minHeight: 84)
+                    HStack(spacing: 12) {
+                        Text("التالي")
+                        Image(systemName: "chevron.left")
+                            // Always points left, whatever the language direction.
+                            .environment(\.layoutDirection, .leftToRight)
+                    }
+                    .font(.title.weight(.medium))
+                    .foregroundStyle(Palette.button)
+                    .frame(minWidth: 400, minHeight: 84)
                 }
                 .buttonStyle(RaisedButtonStyle(edge: Palette.lilac, depth: 7, radius: 24))
                 .padding(.top, 122)
@@ -426,7 +431,7 @@ private struct SlotButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                shape.fill(isCoin ? Palette.green.opacity(0.18) : Palette.background)
+                shape.fill(isGood ? Palette.green.opacity(0.18) : Palette.background)
                 border
 
                 if let piece {
@@ -434,7 +439,7 @@ private struct SlotButton: View {
                         // Same id as in the wallet, so SwiftUI flies it between them.
                         // It must come before `.frame` to animate the size as well.
                         .matchedGeometryEffect(id: piece.id, in: money)
-                        .frame(maxWidth: isCoin ? 110 : 170, maxHeight: 110)
+                        .frame(maxWidth: piece.riyal == .one ? 110 : 170, maxHeight: 110)
                         .padding(8)
                         .id(piece.id)
                 } else {
@@ -447,7 +452,7 @@ private struct SlotButton: View {
             .frame(minWidth: 64, maxWidth: 210)
             .frame(height: 166)
             .overlay(alignment: .topLeading) {
-                if isCorrect {
+                if isCorrect && piece != nil {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title)
                         .foregroundStyle(Palette.card, Palette.greenText)
@@ -462,10 +467,15 @@ private struct SlotButton: View {
         .accessibilityHint(hint)
     }
 
-    private var isCoin: Bool { piece?.riyal == .one }
+    /// Green for a coin, and for any money once the answer is correct
+    /// (in the 4.5 round a 5-riyal note is the right answer).
+    private var isGood: Bool {
+        guard let piece else { return false }
+        return piece.riyal == .one || isCorrect
+    }
 
     @ViewBuilder private var border: some View {
-        if isCoin {
+        if isGood {
             shape.strokeBorder(Palette.green, lineWidth: 5)
         } else if piece != nil {
             // An extra note is neutral: not green, and never red.
@@ -841,9 +851,4 @@ private enum Palette {
 
 #Preview("Landscape", traits: .landscapeLeft) {
     NextRiyalView()
-}
-
-#Preview("Large text", traits: .landscapeLeft) {
-    NextRiyalView()
-        .environment(\.dynamicTypeSize, .accessibility2)
 }
