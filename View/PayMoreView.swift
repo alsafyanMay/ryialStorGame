@@ -59,12 +59,7 @@ struct PayMoreView: View {
                     .shadow(color: purple.opacity(0.2), radius: 2, y: 4)
                     .position(x: 512, y: 55)
 
-                    // Question Number
-                    Text("\(arabicNumber(vm.currentQuestion + 1))-٥")
-                        .font(.system(size: 23, weight: .bold))
-                        .foregroundColor(.gray)
-                        .position(x: 90, y: 20)
-
+                    
                     // Sound Button
                     Button {} label: {
                         Image(systemName: "speaker.wave.2.fill")
