@@ -5,6 +5,8 @@ import SwiftData
 final class LevelTrack {
     @Attribute(.unique) var id: UUID
     var completedRounds: Int = 0 
+    /// أحسن عدد نجوم أخذته في المستوى (من ١ إلى ٣).
+    var stars: Int = 0
 
     @Relationship(inverse: \Player.tracks)
     var player: Player?

@@ -6,7 +6,11 @@ struct MapView: View {
     @State private var viewModel = ViewModel()
     @State private var showCountGame = false
     @State private var showComingSoon = false
+    @State private var showLevel2 = false
+    @State private var showLevel3 = false
+    @State private var showLevel4 = false
     @State private var showLevel5 = false
+    @State private var showWallet = false
 
     /// المستوى اللي ينفتح بعد ما تتقفل اللعبة الحالية.
     @State private var nextOrder: Int?
@@ -49,7 +53,8 @@ struct MapView: View {
     }
 
     private var isGameOpen: Bool {
-        viewModel.showSettings || showCountGame || showComingSoon || showLevel5
+        viewModel.showSettings || showCountGame || showComingSoon || showLevel2 || showLevel3
+            || showLevel4 || showLevel5 || showWallet
     }
 
     private func speak() {
@@ -91,6 +96,7 @@ struct MapView: View {
             }
             .fullScreenCover(isPresented: $viewModel.showSettings, onDismiss: {
                 viewModel = ViewModel()
+                viewModel.loadStars(context: context)
                 speak()
             }) {
                 ParentSettingsView()
@@ -101,16 +107,50 @@ struct MapView: View {
 
                 if nextOrder == nil { speak() }
                 openNext()
-    
-
             }) {
-                CountGameView(onCompleted: { viewModel.complete(1) }, onNextLevel: { nextOrder = 2 })
+                CountGameView(onCompleted: { viewModel.finishLevel(1, stars: $0, context: context) }, onNextLevel: { nextOrder = 2 })
             }
             .fullScreenCover(isPresented: $showComingSoon, onDismiss: speak) {
                 ComingSoonView()
             }
+            .fullScreenCover(isPresented: $showLevel2, onDismiss: {
+                if nextOrder == nil { speak() }
+                openNext()
+            }) {
+                RiyalGameView(onBack: { showLevel2 = false },
+                              onCompleted: { viewModel.finishLevel(2, stars: $0, context: context) },
+                              onNextLevel: {
+                                  nextOrder = 3
+                                  showLevel2 = false
+                              })
+            }
+            .fullScreenCover(isPresented: $showLevel3, onDismiss: {
+                if nextOrder == nil { speak() }
+                openNext()
+            }) {
+                PayMoreView(onBack: { showLevel3 = false },
+                            onCompleted: { viewModel.finishLevel(3, stars: $0, context: context) },
+                            onNextLevel: {
+                                nextOrder = 4
+                                showLevel3 = false
+                            })
+            }
+            .fullScreenCover(isPresented: $showLevel4, onDismiss: {
+                if nextOrder == nil { speak() }
+                openNext()
+            }) {
+                NextRiyalView(onBack: { showLevel4 = false },
+                              onFinish: { viewModel.finishLevel(4, stars: $0, context: context) },
+                              onNextLevel: {
+                                  nextOrder = 5
+                                  showLevel4 = false
+                              })
+            }
             .fullScreenCover(isPresented: $showLevel5, onDismiss: speak) {
-                Level5(onExit: { showLevel5 = false }, onCompleted: { _ in viewModel.complete(5) })
+                Level5(onExit: { showLevel5 = false }, onCompleted: { viewModel.finishLevel(5, stars: $0, context: context) })
+            }
+            .fullScreenCover(isPresented: $showWallet, onDismiss: speak) {
+                WalletScreen(onBack: { showWallet = false })
             }
     }
 
@@ -118,6 +158,9 @@ struct MapView: View {
     private func open(_ order: Int) {
         switch order {
         case 1: showCountGame = true
+        case 2: showLevel2 = true
+        case 3: showLevel3 = true
+        case 4: showLevel4 = true
         case 5: showLevel5 = true
         default: showComingSoon = true
         }
@@ -170,8 +213,8 @@ struct MapView: View {
                 let state = viewModel.state(of: index + 1)
                 let isDone: Bool = state == .done
                 let isCurrent: Bool = state == .current
-                // المستوى ٥ مفتوح للتجربة. نشيل index == 4 إذا نبيه ينقفل لين تخلص اللي قبله.
-                let isOpen: Bool = state != .locked || index == 4
+                // كل مستوى ينفتح بعد ما يخلص اللي قبله. للتجربة نحط true بدل state != .locked.
+                let isOpen: Bool = state != .locked
                 let x: CGFloat = screen.size.width * spots[index].x
                 let y: CGFloat = screen.size.height * spots[index].y
                 let size: CGFloat = isCurrent ? 102 : 82
@@ -179,7 +222,7 @@ struct MapView: View {
                 let iconColor: Color = isDone ? Color.greenText : Color.button
                 let fillColor: Color = isDone ? Color("GreenColor").mix(with: .white, by: 0.85) : isCurrent ? Color.card : Color.lightLilac
                 let ringColor: Color = isDone ? Color("GreenColor") : isCurrent ? Color.gold : Color.lilac
-                let badgeIcon: String = isDone ? "checkmark" : isOpen ? "lock.open" : "lock"
+                let badgeIcon: String = isDone ? "checkmark" : "lock"
                 let badgeFill: Color = isDone ? Color.greenText : Color.white
                 let badgeColor: Color = isDone ? Color.white : Color.button
 
@@ -297,6 +340,7 @@ struct MapView: View {
             Spacer()
 
             Button {
+                showWallet = true
             } label: {
                 HStack(spacing: 12) {
                     Text("محفظتي")
@@ -316,6 +360,26 @@ struct MapView: View {
         .padding(.horizontal, 24)
         .padding(.top, 34)
         .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// المحفظة كاملة: صفحة الفلوس، ثم السعر، ثم النتيجة «تكفي» أو «ما تكفي».
+struct WalletScreen: View {
+    let onBack: () -> Void
+    @State private var walletViewModel = WalletViewModel()
+
+    var body: some View {
+        NavigationStack(path: $walletViewModel.navigationPath) {
+            MyWallet(viewModel: walletViewModel, onBack: onBack)
+                .navigationDestination(for: WalletStep.self) { step in
+                    if step == .result {
+                        WalletResultView(viewModel: walletViewModel)
+                    } else {
+                        PriceEntryView(viewModel: walletViewModel)
+                    }
+                }
+        }
+        .environment(\.layoutDirection, .rightToLeft)
     }
 }
 

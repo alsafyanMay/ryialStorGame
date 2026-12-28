@@ -5,10 +5,14 @@
 //  Created by Massah Abdulaziz Katzah on 17/07/1448 AH.
 //
 
+import SwiftData
 import SwiftUI
 
 struct PriceEntryView: View {
     var viewModel: WalletViewModel
+    @Environment(\.modelContext) private var context
+    /// كم مرة انضغط زر المساعدة.
+    @State private var helpPresses = 0
 
     var body: some View {
         ZStack {
@@ -29,16 +33,24 @@ struct PriceEntryView: View {
                         portraitContent(geo: geo)
                             .padding(.horizontal, 28)
                     }
-                
-                    notEnoughActions
-                        .padding(.horizontal, isLandscape ? 36 : 28)
-                        .padding(.bottom, isLandscape ? 24 : 20)
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
+            }
+
+            if viewModel.showNotEnough {
+                NotEnoughPopup(viewModel: viewModel)
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear { speak("wallet-how-much") }
+        .onChange(of: viewModel.showNotEnough) { _, isShown in
+            if isShown { speak("wallet-you-cant-buy") }
+        }
+    }
+
+    private func speak(_ key: String) {
+        VoicePlayer.shared.play(key: key, context: context)
     }
 
     // MARK: - توزيع أفقي (يمين: السعر والزر | يسار: الأرقام)
@@ -154,7 +166,6 @@ struct PriceEntryView: View {
 
                 HStack {
                     Button {
-                        viewModel.priceCheckResult = .none
                         if !viewModel.navigationPath.isEmpty {
                             viewModel.navigationPath.removeLast()
                         }
@@ -185,10 +196,10 @@ struct PriceEntryView: View {
 
                     HStack(spacing: 12) {
                         circleIconButton(systemName: "speaker.wave.2") {
-                            // تشغيل الصوت لاحقاً
+                            speak("wallet-how-much")
                         }
                         circleIconButton(systemName: "questionmark.circle") {
-                            // تفعيل المساعدة لاحقاً
+                            helpPresses += 1
                         }
                     }
                 }
@@ -288,137 +299,36 @@ struct PriceEntryView: View {
         )
     }
 
-    // MARK: - زر هل تكفي؟ / تكفي / لا تكفي
+    // MARK: - زر هل تكفي؟ (يفتح صفحة النتيجة)
     private var checkButton: some View {
         Button {
-            withAnimation(.spring(duration: 0.25)) {
-                viewModel.evaluateAffordability()
-            }
+            viewModel.showResult()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: checkIconName)
+                Image(systemName: "checkmark")
                     .font(.system(size: 22, weight: .bold))
-                Text(checkButtonTitle)
+                Text("هل تكفي؟")
                     .font(.system(size: 26, weight: .semibold))
             }
-            .foregroundStyle(checkTextColor)
+            .foregroundStyle(Color(red: 61/255, green: 41/255, blue: 89/255))
             .frame(maxWidth: .infinity)
             .frame(height: 82)
             .background {
                 ZStack {
                     RoundedRectangle(cornerRadius: 22)
-                        .fill(checkShadowColor)
+                        .fill(Color(red: 196/255, green: 179/255, blue: 222/255))
                         .offset(y: 5)
                     RoundedRectangle(cornerRadius: 22)
-                        .fill(checkFillColor)
+                        .fill(.white)
                 }
             }
         }
         .buttonStyle(.plain)
+        .helpHint(helpPresses, isTarget: viewModel.canCheckPrice, radius: 22)
         .opacity(viewModel.canCheckPrice ? 1 : 0.65)
         .disabled(!viewModel.canCheckPrice)
     }
 
-    private var checkButtonTitle: String {
-        switch viewModel.priceCheckResult {
-        case .none: return "هل تكفي؟"
-        case .enough: return "تكفي"
-        case .notEnough: return "لا تكفي"
-        }
-    }
-
-    private var checkIconName: String {
-        switch viewModel.priceCheckResult {
-        case .none: return "checkmark"
-        case .enough: return "checkmark"
-        case .notEnough: return "xmark"
-        }
-    }
-
-    private var checkFillColor: Color {
-        switch viewModel.priceCheckResult {
-        case .none: return .white
-        case .enough: return Color(red: 46/255, green: 160/255, blue: 92/255)
-        case .notEnough: return Color(red: 214/255, green: 69/255, blue: 69/255)
-        }
-    }
-
-    private var checkShadowColor: Color {
-        switch viewModel.priceCheckResult {
-        case .none: return Color(red: 196/255, green: 179/255, blue: 222/255)
-        case .enough: return Color(red: 33/255, green: 120/255, blue: 68/255)
-        case .notEnough: return Color(red: 164/255, green: 45/255, blue: 45/255)
-        }
-    }
-
-    private var checkTextColor: Color {
-        switch viewModel.priceCheckResult {
-        case .none: return Color(red: 61/255, green: 41/255, blue: 89/255)
-        case .enough, .notEnough: return .white
-        }
-    }
-
-    // MARK: - أزرار عند عدم كفاية المبلغ
-    private var notEnoughActions: some View {
-        let isVisible = viewModel.priceCheckResult == .notEnough
-
-        return HStack(spacing: 24) {
-            // الزر الأيمن (الأساسي): نختار شي أرخص
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    viewModel.priceText = ""
-                    viewModel.priceCheckResult = .none
-                }
-            } label: {
-                Text("نختار شي أرخص")
-                    .font(.system(size: 23, weight: .medium))
-                    .foregroundStyle(Color(red: 61/255, green: 41/255, blue: 89/255))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 66)
-                    .background {
-                        ZStack {
-                            Capsule()
-                                .fill(Color(red: 196/255, green: 179/255, blue: 222/255))
-                                .offset(y: 4)
-                            Capsule()
-                                .fill(.white)
-                        }
-                    }
-            }
-            .buttonStyle(.plain)
-
-            // الزر الأيسر (الثانوي): + أضف فلوس
-            Button {
-                viewModel.priceCheckResult = .none
-                if !viewModel.navigationPath.isEmpty {
-                    viewModel.navigationPath.removeLast()
-                }
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 20, weight: .semibold))
-                    Text("أضف فلوس")
-                        .font(.system(size: 23, weight: .medium))
-                }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 66)
-                .background {
-                    Capsule()
-                        .strokeBorder(.white, lineWidth: 2)
-                }
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-        }
-        .frame(maxWidth: 780)
-        .frame(height: 70)
-        .opacity(isVisible ? 1 : 0)
-        .offset(y: isVisible ? 0 : 14)
-        .allowsHitTesting(isVisible)
-        .accessibilityHidden(!isVisible)
-        .animation(.spring(duration: 0.28), value: isVisible)
-    }
     // MARK: - لوحة الأرقام
     private func keypad(keyHeight: CGFloat) -> some View {
         VStack(spacing: 16) {
@@ -445,6 +355,10 @@ struct PriceEntryView: View {
                 deleteKey(height: keyHeight)
             }
         }
+        // قبل ما يكتب السعر: الأرقام كلها تهتز
+        .padding(10)
+        .helpHint(helpPresses, isTarget: !viewModel.canCheckPrice, radius: 28)
+        .padding(-10)
         // لترتيب الأرقام ١ ٢ ٣ من اليسار لليمين وإبقاء زر المسح باليمين مطابق للتصميم
         .environment(\.layoutDirection, .leftToRight)
     }
@@ -453,7 +367,6 @@ struct PriceEntryView: View {
         Button {
             withAnimation(.easeInOut(duration: 0.15)) {
                 viewModel.appendDigit(digit)
-                viewModel.priceCheckResult = .none
             }
         } label: {
             Text(viewModel.toArabicDigits(digit))
@@ -480,7 +393,6 @@ struct PriceEntryView: View {
                 if !viewModel.priceText.isEmpty {
                     viewModel.priceText.removeLast()
                 }
-                viewModel.priceCheckResult = .none
             }
         } label: {
             Image(systemName: "delete.left")
@@ -501,19 +413,7 @@ struct PriceEntryView: View {
         .buttonStyle(.plain)
     }
 
-    // صورة مؤقتة للشخصية لين تستقرون على الصورة النهائية
-    private var guideAvatar: some View {
-        Circle()
-            .fill(Color(red: 235/255, green: 227/255, blue: 246/255))
-            .overlay {
-                Image(systemName: "person.crop.circle.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(Color(red: 74/255, green: 46/255, blue: 111/255))
-                    .padding(4)
-            }
-    
-    }
+    private var guideAvatar: some View { LuluFace() }
 }
 
 #Preview("أفقي", traits: .landscapeLeft) {

@@ -57,4 +57,9 @@ final class VoicePlayer {
     func stop() {
         player?.stop()
     }
+
+    /// كل شاشة توقف أصواتها هي بس، عشان ما تقطع صوت الشاشة اللي بعدها.
+    func stop(ifKeyStartsWith prefix: String) {
+        if lastKey.hasPrefix(prefix) { stop() }
+    }
 }

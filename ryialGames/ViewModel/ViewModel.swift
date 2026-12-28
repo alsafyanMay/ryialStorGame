@@ -14,7 +14,6 @@ class ViewModel {
     var entered = ""
     var isUnlocked = false
     var isWrong = false
-    private let starsPerRound = 5
     private(set) var stars = 0
     var showName = false
     var showReset = false
@@ -131,6 +130,12 @@ class ViewModel {
      }
 
 
+     /// المحفظة تقرأ هذي، فتنحفظ أول ما تتغير بدون زر «حفظ».
+     func saveWalletSettings() {
+         UserDefaults.standard.set(balance, forKey: "balance")
+         UserDefaults.standard.set(childCanEdit, forKey: "childCanEdit")
+     }
+
      func save() {
          UserDefaults.standard.set(name, forKey: "name")
          UserDefaults.standard.set(gender, forKey: "gender")
@@ -159,11 +164,49 @@ class ViewModel {
              }
          }
      }
+    /// نجوم الخريطة = مجموع نجوم المستويات اللي خلصت.
     func loadStars(context: ModelContext) {
-        let descriptor = FetchDescriptor<LevelTrack>()
-        let tracks = (try? context.fetch(descriptor)) ?? []
-        let completed = tracks.reduce(0) { $0 + $1.completedRounds }
-        stars = completed * starsPerRound
+        let tracks = (try? context.fetch(FetchDescriptor<LevelTrack>())) ?? []
+        stars = tracks.reduce(0) { $0 + $1.stars }
+    }
+
+    /// خلص المستوى: نحفظ نجومه. لو انلعب مرة ثانية يبقى الأحسن، فما تتكرر ولا تنقص.
+    func finishLevel(_ order: Int, stars: Int, context: ModelContext) {
+        complete(order)
+
+        let descriptor = FetchDescriptor<Level>(predicate: #Predicate { $0.order == order })
+        guard let level = try? context.fetch(descriptor).first else { return }
+
+        let track: LevelTrack
+        if let saved = level.tracks.first {
+            track = saved
+        } else {
+            track = LevelTrack()
+            context.insert(track)
+            track.level = level
+        }
+        track.stars = max(track.stars, stars)
+
+        do {
+            try context.save()
+        } catch {
+            print("فشل حفظ النجوم: \(error)")
+        }
+        loadStars(context: context)
+    }
+
+    /// مع «نبدأ من جديد»: النجوم صفر، والألعاب ترجع لأولها.
+    func resetGames(context: ModelContext) {
+        do {
+            try context.fetch(FetchDescriptor<LevelTrack>()).forEach { context.delete($0) }
+            try context.save()
+        } catch {
+            print("فشل تصفير النجوم: \(error)")
+        }
+        RoundOrder.reset()
+        Level5Store().reset()
+        WalletViewModel.reset()
+        loadStars(context: context)
     }
 
     func finishRound(in track: LevelTrack, context: ModelContext) {
