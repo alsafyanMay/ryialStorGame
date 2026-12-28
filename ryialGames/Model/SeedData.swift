@@ -36,7 +36,7 @@ enum SeedData {
         ("توست أبيض", "الخبز", 3.5, "l5_toast_white"),
         ("توست حليب", "الخبز", 4.5, "l5_toast_milk"),
     ]
-
+    
     // (القيمة، الصورة)
     static let money: [(Double, String)] = [
         (1, "riyal_1"),
@@ -48,7 +48,7 @@ enum SeedData {
         (200, "riyal_200"),
         (500, "riyal_500"),
     ]
-
+    
     static let levels = [
         "عدّ معي",
         "اعرف الريال",
@@ -56,7 +56,7 @@ enum SeedData {
         "ادفع بريال زيادة",
         "يلا نروح البقالة",
     ]
-
+    
     // (رقم المستوى، الاسم، النص، الملف)
     static let voices: [(Int?, String, String, String)] = [
         (nil, "lvl1_intro_boy", "أهلاً يا بطل! يلا نجهّز فلوسنا، لأن مهمتك الحين هي عدّ معي. اضغط يلا نبدأ.", "level1-for-boy"),
@@ -64,8 +64,25 @@ enum SeedData {
         (nil, "lvl2_intro", "كفو! الحين نتعرف على الريال. اضغط يلا نبدأ.", "level2-starting"),
         (nil, "lvl3_intro", "يا سلام! الحين نشوف وش الأغلى ووش الأرخص. اضغط يلا نبدأ.", "level3-starting"),
         (nil, "lvl4_intro", "بطل! الحين نتدرب ندفع بريال زيادة. اضغط يلا نبدأ.", "level4-starting"),
-        (nil, "lvl5_intro", "مبدع! وصلنا لآخر مهمة: السلة. اضغط يلا نبدأ.", "level5-starting")
-    ]
+        (nil, "lvl5_intro", "مبدع! وصلنا لآخر مهمة: السلة. اضغط يلا نبدأ.", "level5-starting"),
+        (nil, "wallet-q1","هذي فلوسنا في المحفظه","wallet-q"),
+        (nil,"wallet-you-cant-buy","ماتكفي الفلوس دور شي ارخص","wallet you cant buy"),
+        (nil, "wallet-you-can-buy","تكفي الفلوس يمديك تشتري","wallet you can buy"),
+        (nil, "wallet-riyal","ريال","wallet riyal"),
+        (nil, "wallet-how-much","خلينا نشوف كم السعر","wallet-how-much"),
+        (nil, "wallet-much-we-add","كم نضيف فلوس","wallet how much we add"),
+        (nil , "wallet-add-money","اضف فلوس","wallet add money"),
+        (nil, "wallet-10-riyals","عشرة ريال","wallet 10 riyal"),
+        (nil, "wallet-5-riyal","خمسة ريال","wallet 5 riyal"),
+        (2, "know-your-riyal-Q","كم ريال هذي العمله؟ ","know your riyal Q"),
+        (2, "know-your-riyal-correct","احسنت اجابة صحيحه","know your riyal-correct"),
+        (2, "know-your-riyal-uncorrect","قريب جرب مره ثانية","know your riyal-uncorrect"),
+        (3, "what-is-the-chapest-Q","وش الارخص ","what is the chapest-Q"),
+        (3, "what-is-the-chapest-correct","احسنت اجابة صحيحة ","what is the chapest-correct"),
+        (3, "what-is-the-chapest-uncorrect","قريب جرب مره ثانية ","what is the chapest-uncorrect"),
+        
+        ]
+        
     
 
     static let rounds: [RoundRow] = [
