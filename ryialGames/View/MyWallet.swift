@@ -1,9 +1,11 @@
 
+import SwiftData
 import SwiftUI
 
 struct MyWallet: View {
     var viewModel: WalletViewModel
     var onBack: () -> Void = {}
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         ZStack {
@@ -44,6 +46,44 @@ struct MyWallet: View {
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
+        .onAppear { speak() }
+        .onChange(of: viewModel.showAddMoneyModal) { _, isOpen in
+            if isOpen { speak() }
+        }
+        .onChange(of: viewModel.totalBalance) { old, new in
+            if new > old, let key = addedVoiceKey { VoicePlayer.shared.play(key: key, context: context) }
+        }
+        .onDisappear {
+            // صوت صفحة السعر يكون بدأ، فما نوقفه
+            if VoicePlayer.shared.lastKey != "wallet-how-much" {
+                VoicePlayer.shared.stop(ifKeyStartsWith: "wallet-")
+            }
+        }
+    }
+
+    // MARK: - الأصوات
+
+    /// كلام لولو للشاشة الحالية.
+    private func speak() {
+        let key: String
+        if viewModel.showAddMoneyModal {
+            key = "wallet-much-we-add"
+        } else if viewModel.isEmpty {
+            guard viewModel.childCanAdd else { return }   // ما فيه صوت لـ «المحفظة فاضية»
+            key = "wallet-add-money"
+        } else {
+            key = "wallet-q1"
+        }
+        VoicePlayer.shared.play(key: key, context: context)
+    }
+
+    private var addedVoiceKey: String? {
+        switch viewModel.lastAdded {
+        case .ten: return "wallet-10-riyals"
+        case .five: return "wallet-5-riyal"
+        case .one: return "wallet-riyal"
+        case nil: return nil
+        }
     }
 
     // MARK: - الخلفية المتدرجة بالموجات
@@ -148,7 +188,7 @@ struct MyWallet: View {
 
                 HStack(spacing: 12) {
                     circleIconButton(systemName: "speaker.wave.2") {
-                        // تشغيل الصوت لاحقاً
+                        speak()
                     }
                     circleIconButton(systemName: "questionmark.circle") {
                         // تفعيل المساعدة لاحقاً
@@ -234,7 +274,10 @@ struct MyWallet: View {
                 denominationCard(for: denom)
             }
 
-            addMoneyCard
+            // يطلع بس إذا الأهل شغلوا «تعديل المصروف بنفسه»
+            if viewModel.childCanAdd {
+                addMoneyCard
+            }
         }
         .padding(22)
         .frame(maxWidth: .infinity)
@@ -427,13 +470,11 @@ struct MyWallet: View {
         }
     }
 
-    // صورة مؤقتة للشخصية لين تستقرون على الصورة النهائية
     // MARK: - زر التالي
         private var nextButton: some View {
             Button {
                 // ربط الانتقال للشاشة التالية لاحقاً
                 viewModel.priceText = ""
-                viewModel.priceCheckResult = .none
                 viewModel.navigationPath.append(.priceEntry)
                
             } label: {
@@ -460,17 +501,7 @@ struct MyWallet: View {
             }
             .buttonStyle(.plain)
         }
-    private var guideAvatar: some View {
-        Circle()
-            .fill(Color(red: 235/255, green: 227/255, blue: 246/255))
-            .overlay {
-                Image(systemName: "person.crop.circle.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(Color(red: 74/255, green: 46/255, blue: 111/255))
-                    .padding(4)
-            }
-    }
+    private var guideAvatar: some View { LuluFace() }
 }
 
 #Preview("أفقي", traits: .landscapeLeft) {

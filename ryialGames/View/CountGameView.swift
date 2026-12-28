@@ -1,14 +1,15 @@
+import SwiftData
 import SwiftUI
-import AVFoundation
 
 struct CountGameView: View {
-    /// خلصت اللعبة.
-    var onCompleted: () -> Void = {}
+    /// خلصت اللعبة، ومعها عدد النجوم.
+    var onCompleted: (Int) -> Void = { _ in }
     /// زر «المستوى التالي» في صفحة التحفيز.
     var onNextLevel: () -> Void = {}
 
     @State private var viewModel = CountGameViewModel()
-    @State private var audioPlayer: AVAudioPlayer?
+    @State private var speech = SpeechPlayer()
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -45,6 +46,7 @@ struct CountGameView: View {
                 // بعد آخر سؤال: صفحة التحفيز
                 if viewModel.isStageComplete {
                     GameRewardView(message: "عدّينا كل العلب",
+                                   stars: viewModel.stars,
                                    onHome: { dismiss() },
                                    onPlayAgain: { viewModel = CountGameViewModel() },
                                    onNextLevel: {
@@ -55,7 +57,17 @@ struct CountGameView: View {
                 }
             }
             .onChange(of: viewModel.isStageComplete) { _, isComplete in
-                if isComplete { onCompleted() }
+                if isComplete { onCompleted(viewModel.stars) }
+            }
+            .onChange(of: viewModel.isCorrect) { _, isCorrect in
+                if isCorrect { say("correct") }
+            }
+            .onChange(of: viewModel.showRetryModal) { _, isShown in
+                if isShown { say("uncorrect") }
+            }
+            .onDisappear {
+                speech.stop()
+                VoicePlayer.shared.stop(ifKeyStartsWith: "count-")
             }
             .environment(\.layoutDirection, .rightToLeft)
         }
@@ -200,16 +212,7 @@ struct CountGameView: View {
                 }
             }
         }
-    // MARK: - مكان صورة الشخصية (مؤقت)
-        private var guideAvatar: some View {
-            Circle()
-                .fill(Color(red: 218/255, green: 207/255, blue: 234/255))
-                .overlay {
-                    Image(systemName: "person.fill")
-                        .font(.system(size: 24))
-                        .foregroundStyle(Color(red: 123/255, green: 94/255, blue: 163/255))
-                }
-        }
+        private var guideAvatar: some View { LuluFace() }
 
         // MARK: - فقاعة الشخصية + شارة النجاح
         private var promptRow: some View {
@@ -495,11 +498,11 @@ struct CountGameView: View {
                         }
                     } label: {
                         HStack(spacing: 10) {
+                            Text("نجرب")
+                                .font(.system(size: 24, weight: .medium))
                             Image(systemName: "arrow.clockwise")
                                 .font(.system(size: 22, weight: .semibold))
                                 .environment(\.layoutDirection, .leftToRight)
-                            Text("نجرب")
-                                .font(.system(size: 24, weight: .medium))
                         }
                         .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
                         .frame(maxWidth: 320)
@@ -541,11 +544,16 @@ struct CountGameView: View {
             }
         }
     
+    /// أصوات المستوى من `SeedData`: الصح correct، والغلط uncorrect.
+    private func say(_ part: String) {
+        speech.stop()
+        VoicePlayer.shared.play(key: "count-\(part)", context: context)
+    }
+
+    /// زر السماعة: كلام المستوى ما له تسجيل، فيقرأه الجهاز.
     private func playAudio() {
-        if let url = Bundle.main.url(forResource: "count", withExtension: "mp3") {
-            audioPlayer = try? AVAudioPlayer(contentsOf: url)
-            audioPlayer?.play()
-        }
+        VoicePlayer.shared.stop()
+        speech.speak(viewModel.promptText)
     }
 }
 

@@ -10,14 +10,21 @@ import Observation
 @Observable
 class CountGameViewModel {
     // قائمة أسئلة المرحلة (5 أسئلة مطابقة لشرطات التقدّم)
-    let questions: [CountQuestion] = [
+    private static let allQuestions: [CountQuestion] = [
         CountQuestion(totalItems: 4, options: ["٣", "٤"], correctAnswer: "٤", imageName: "l5_nova_water", unitName: "علب"),
         CountQuestion(totalItems: 2, options: ["٢", "٣"], correctAnswer: "٢", imageName: "l5_nova_water", unitName: "علب"),
         CountQuestion(totalItems: 3, options: ["٣", "٤"], correctAnswer: "٣", imageName: "l5_nova_water", unitName: "علب"),
         CountQuestion(totalItems: 5, options: ["٤", "٥"], correctAnswer: "٥", imageName: "l5_nova_water", unitName: "علب"),
         CountQuestion(totalItems: 3, options: ["٢", "٣"], correctAnswer: "٣", imageName: "l5_nova_water", unitName: "علب")
     ]
+
+    /// ترتيب هذي اللعبة، يتغير كل ما انلعب المستوى مرة ثانية.
+    let questions = RoundOrder.next(CountGameViewModel.allQuestions, level: 1) { $0.totalItems }
     
+    /// كم مرة غلطت في هذي اللعبة، ومنها النجوم.
+    private(set) var mistakes = 0
+    var stars: Int { LevelStars.count(mistakes: mistakes) }
+
     var currentIndex: Int = 0
     var isStageComplete: Bool = false
     
@@ -75,6 +82,7 @@ class CountGameViewModel {
             selectedAnswer = answer
             showRetryModal = false
         } else {
+            mistakes += 1
             showRetryModal = true
         }
     }
@@ -88,6 +96,7 @@ class CountGameViewModel {
     // الانتقال للسؤال التالي وتصفير الحالة
     func nextQuestion() {
         guard currentIndex < questions.count - 1 else {
+            RoundOrder.save(questions.map { String($0.totalItems) }, level: 1)
             isStageComplete = true
             return
         }

@@ -61,7 +61,7 @@ enum NextRiyal {
         /// The last round (4.5 -> 5) is the only one where a note is right:
         /// one 5-riyal note pays exactly, and so do five 1-riyal coins.
         static let level: [Round] = [150, 250, 350, 450].map {
-            Round(priceInHalalas: $0, productName: "شيبس", productImageName: "product_chips")
+            Round(priceInHalalas: $0, productName: "شيبس", productImageName: "l5_lays_ketchup")
         }
     }
 

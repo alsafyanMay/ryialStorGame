@@ -34,9 +34,16 @@ final class NextRiyalViewModel {
     private(set) var areNotesLocked = false       // 5 and 10 rest after "نجرب"
     private(set) var isExplainingHalalas = false  // Lulu is talking about the 50 halalas
 
+    /// Times the "too much money" popup appeared. The stars come from it.
+    private(set) var mistakes = 0
+    var stars: Int { LevelStars.count(mistakes: mistakes) }
+
     /// Internal, not private, so a test can wait for the popup.
     @ObservationIgnored private(set) var popupTask: Task<Void, Never>?
     @ObservationIgnored private let popupDelay: Duration
+
+    /// The team's recorded voices, handed in by the view (it has the @Query).
+    @ObservationIgnored var voices: [Voice] = []
 
     /// Why a `nil` default: default values can run outside the main actor, but
     /// the body of this init always runs on it, so we read the rounds there.
@@ -44,7 +51,8 @@ final class NextRiyalViewModel {
         rounds: [NextRiyal.Round]? = nil,
         popupDelay: Duration = .milliseconds(600)
     ) {
-        let rounds = rounds ?? NextRiyal.Round.level
+        // First play: easy to hard. After the level is finished: a new order.
+        let rounds = rounds ?? RoundOrder.next(NextRiyal.Round.level, level: 4) { $0.priceInHalalas }
         precondition(!rounds.isEmpty, "The level needs at least one round")
         self.rounds = rounds
         self.popupDelay = popupDelay
@@ -69,6 +77,8 @@ final class NextRiyalViewModel {
     var luluLine: String {
         if isExplainingHalalas { return "هذي ٥٠ هللة، يعني نص ريال" }
         if phase == .correct { return "دفعنا \(NextRiyal.arabic(target)) ريال" }
+        // Too much money: never ask for one more riyal here.
+        if phase == .overpaid { return popupTitle }
         if areNotesLocked { return "نحط ريال ريال" }
         if isHintVisible { return "اضغط على الريال" }
         if paidTotal == 0 { return "السعر \(round.pricePhrase)، كم ندفع؟" }
@@ -84,8 +94,14 @@ final class NextRiyalViewModel {
 
     // MARK: - Screen life
 
-    /// Cancels the pending popup when the learner leaves.
-    func stop() { popupTask?.cancel() }
+    /// Cancels the pending popup and the voice when the learner leaves.
+    func stop() {
+        popupTask?.cancel()
+        VoicePlayer.shared.stop(ifKeyStartsWith: "lvl4_round")
+    }
+
+    /// Lulu reads the question of the current round.
+    func playQuestion() { playVoice("q") }
 
     // MARK: - Taps
 
@@ -106,7 +122,9 @@ final class NextRiyalViewModel {
 
         switch phase {
         case .overpaid: showPopupSoon()
-        case .correct: announce("صح! \(luluLine)")
+        case .correct:
+            announce("صح! \(luluLine)")
+            playVoice("right")
         case .empty, .paying: announce(luluLine)
         }
     }
@@ -151,8 +169,11 @@ final class NextRiyalViewModel {
         announce(luluLine)
     }
 
-    /// The speaker button. Silent until the team's sounds are added in `announce`.
-    func repeatLine() { announce(luluLine) }
+    /// The speaker button: Lulu reads the question again.
+    func repeatLine() {
+        announce(luluLine)
+        playQuestion()
+    }
 
     /// "نجرب": takes back only the notes. Correct coins stay, because
     /// losing good work feels like a punishment.
@@ -172,6 +193,7 @@ final class NextRiyalViewModel {
     func next(onFinish: () -> Void) {
         guard phase == .correct else { return }
         guard roundIndex + 1 < rounds.count else {
+            RoundOrder.save(rounds.map { String($0.priceInHalalas) }, level: 4)
             onFinish()
             return
         }
@@ -179,15 +201,21 @@ final class NextRiyalViewModel {
         slots = Array(repeating: nil, count: target)
         clearHelp()
         announce(luluLine)
+        playQuestion()
     }
 
     // MARK: - Helpers
 
-    /// Every line Lulu says passes through here, so the team's recorded sounds
-    /// can be added in this one place. For now it only serves VoiceOver users.
+    /// Reads the line for VoiceOver users. The recorded voices are in `playVoice`.
     private func announce(_ text: String) {
         guard UIAccessibility.isVoiceOverRunning else { return }
         UIAccessibility.post(notification: .announcement, argument: text)
+    }
+
+    /// Plays "lvl4_round1_q", "lvl4_round1_right", "lvl4_round1_wrong"...
+    /// The number is the price, not the position, because the rounds get shuffled.
+    private func playVoice(_ part: String) {
+        VoicePlayer.shared.play(key: "lvl4_round\(round.wholeRiyals)_\(part)", voices: voices)
     }
 
     private func clearHelp() {
@@ -201,8 +229,10 @@ final class NextRiyalViewModel {
         popupTask = Task { [weak self, popupDelay] in
             try? await Task.sleep(for: popupDelay)
             guard !Task.isCancelled, let self, self.phase == .overpaid else { return }
+            self.mistakes += 1
             self.isPopupVisible = true
             self.announce("\(self.popupTitle). \(self.popupMessage)")
+            self.playVoice("wrong")
         }
     }
 }
