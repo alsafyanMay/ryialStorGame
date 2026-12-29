@@ -99,7 +99,7 @@ struct MapView: View {
                 viewModel.loadStars(context: context)
                 speak()
             }) {
-                ParentSettingsView()
+                PinView()
             }
             .fullScreenCover(isPresented: $showCountGame, onDismiss: {
                 viewModel = ViewModel()
