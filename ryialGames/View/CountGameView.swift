@@ -1,9 +1,17 @@
+import SwiftData
 import SwiftUI
-import AVFoundation
 
 struct CountGameView: View {
+    /// خلصت اللعبة، ومعها عدد النجوم.
+    var onCompleted: (Int) -> Void = { _ in }
+    /// زر «المستوى التالي» في صفحة التحفيز.
+    var onNextLevel: () -> Void = {}
+
     @State private var viewModel = CountGameViewModel()
-    @State private var audioPlayer: AVAudioPlayer?
+    @State private var speech = SpeechPlayer()
+    /// كم مرة انضغط زر المساعدة.
+    @State private var helpPresses = 0
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -36,6 +44,32 @@ struct CountGameView: View {
                                 retryModal
                                     .transition(.opacity)
                             }
+
+                // بعد آخر سؤال: صفحة التحفيز
+                if viewModel.isStageComplete {
+                    GameRewardView(message: "عدّينا كل العلب",
+                                   stars: viewModel.stars,
+                                   onHome: { dismiss() },
+                                   onPlayAgain: { viewModel = CountGameViewModel() },
+                                   onNextLevel: {
+                                       onNextLevel()
+                                       dismiss()
+                                   })
+                        .transition(.opacity)
+                }
+            }
+            .onChange(of: viewModel.isStageComplete) { _, isComplete in
+                if isComplete { onCompleted(viewModel.stars) }
+            }
+            .onChange(of: viewModel.isCorrect) { _, isCorrect in
+                if isCorrect { say("correct") }
+            }
+            .onChange(of: viewModel.showRetryModal) { _, isShown in
+                if isShown { say("uncorrect") }
+            }
+            .onDisappear {
+                speech.stop()
+                VoicePlayer.shared.stop(ifKeyStartsWith: "count-")
             }
             .environment(\.layoutDirection, .rightToLeft)
         }
@@ -83,7 +117,7 @@ struct CountGameView: View {
             ZStack {
                 // كبسولة العنوان والشرطات بالمنتصف تماماً
                 HStack(spacing: 16) {
-                    Text("عدّ معي")
+                    Text(Level.title(order: 1))
                         .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
 
@@ -159,7 +193,7 @@ struct CountGameView: View {
                         .buttonStyle(.plain)
 
                         Button {
-                            // عرض المساعدة لاحقاً
+                            helpPresses += 1
                         } label: {
                             Image(systemName: "questionmark.circle")
                                 .font(.system(size: 21, weight: .medium))
@@ -180,16 +214,7 @@ struct CountGameView: View {
                 }
             }
         }
-    // MARK: - مكان صورة الشخصية (مؤقت)
-        private var guideAvatar: some View {
-            Circle()
-                .fill(Color(red: 218/255, green: 207/255, blue: 234/255))
-                .overlay {
-                    Image(systemName: "person.fill")
-                        .font(.system(size: 24))
-                        .foregroundStyle(Color(red: 123/255, green: 94/255, blue: 163/255))
-                }
-        }
+        private var guideAvatar: some View { LuluFace() }
 
         // MARK: - فقاعة الشخصية + شارة النجاح
         private var promptRow: some View {
@@ -277,6 +302,12 @@ struct CountGameView: View {
             )
         }
 
+        /// أول علبة ما انعدّت للحين، أو nil إذا خلص العد أو جاوب.
+        private var nextUncounted: Int? {
+            guard !viewModel.isCorrect else { return nil }
+            return (0..<viewModel.totalItems).first { viewModel.countLabel(for: $0) == nil }
+        }
+
         private func bottleSlot(at index: Int) -> some View {
             let label = viewModel.countLabel(for: index)
 
@@ -318,6 +349,7 @@ struct CountGameView: View {
                 }
             }
             .buttonStyle(.plain)
+            .helpHint(helpPresses, isTarget: index == nextUncounted, radius: 18)
         }
     // MARK: - السؤال وخيارات الإجابة وزر التالي
         private var bottomAnswersRow: some View {
@@ -409,6 +441,7 @@ struct CountGameView: View {
                     }
             }
             .buttonStyle(.plain)
+            .helpHint(helpPresses, isTarget: viewModel.isCountingComplete && !viewModel.isCorrect && option == viewModel.correctAnswer, radius: 24)
             .disabled(isMuted || viewModel.isCorrect)
         }
 
@@ -441,6 +474,7 @@ struct CountGameView: View {
                 }
             }
             .buttonStyle(.plain)
+            .helpHint(helpPresses, radius: 24)
         }
 
         // MARK: - نافذة المحاولة الثانية
@@ -475,11 +509,11 @@ struct CountGameView: View {
                         }
                     } label: {
                         HStack(spacing: 10) {
+                            Text("نجرب")
+                                .font(.system(size: 24, weight: .medium))
                             Image(systemName: "arrow.clockwise")
                                 .font(.system(size: 22, weight: .semibold))
                                 .environment(\.layoutDirection, .leftToRight)
-                            Text("نجرب")
-                                .font(.system(size: 24, weight: .medium))
                         }
                         .foregroundStyle(Color(red: 34/255, green: 26/255, blue: 44/255))
                         .frame(maxWidth: 320)
@@ -521,11 +555,16 @@ struct CountGameView: View {
             }
         }
     
+    /// أصوات المستوى من `SeedData`: الصح correct، والغلط uncorrect.
+    private func say(_ part: String) {
+        speech.stop()
+        VoicePlayer.shared.play(key: "count-\(part)", context: context)
+    }
+
+    /// زر السماعة: كلام المستوى ما له تسجيل، فيقرأه الجهاز.
     private func playAudio() {
-        if let url = Bundle.main.url(forResource: "count", withExtension: "mp3") {
-            audioPlayer = try? AVAudioPlayer(contentsOf: url)
-            audioPlayer?.play()
-        }
+        VoicePlayer.shared.stop()
+        speech.speak(viewModel.promptText)
     }
 }
 

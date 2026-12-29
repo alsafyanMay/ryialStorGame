@@ -46,9 +46,14 @@ enum DataSeeder {
         try context.save()
     }
 
-    /// يضيف الأصوات الناقصة فقط، حتى لو باقي البيانات موجودة من قبل
+    /// يضيف الأصوات الناقصة، ويصحح اسم الملف إذا تغيّر، حتى لو باقي البيانات موجودة من قبل
     static func seedVoices(_ context: ModelContext) throws {
-        let existing = Set(try context.fetch(FetchDescriptor<Voice>()).map(\.key))
+        let saved = try context.fetch(FetchDescriptor<Voice>())
+        for voice in saved {
+            guard let row = SeedData.voices.first(where: { $0.1 == voice.key }), row.3 != voice.audio else { continue }
+            voice.audio = row.3
+        }
+        let existing = Set(saved.map(\.key))
         let levels = try context.fetch(FetchDescriptor<Level>())
 
         for (number, key, text, audio) in SeedData.voices where !existing.contains(key) {

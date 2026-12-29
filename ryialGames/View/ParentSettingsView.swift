@@ -1,9 +1,11 @@
+import SwiftData
 import SwiftUI
 
 struct ParentSettingsView: View {
 
     @State private var viewModel = ViewModel()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @ObservedObject private var avatarStore = AvatarStore.shared
     @AppStorage("avatarCharacter") private var character: AvatarCharacter = .boy
 
@@ -36,9 +38,12 @@ struct ParentSettingsView: View {
                               gender: $viewModel.gender,
                               genders: viewModel.genders)
         }
+        .onChange(of: viewModel.balance) { viewModel.saveWalletSettings() }
+        .onChange(of: viewModel.childCanEdit) { viewModel.saveWalletSettings() }
         .alert("نبدأ من جديد؟", isPresented: $viewModel.showReset) {
             Button("نعم، نبدأ من جديد", role: .destructive) {
                 viewModel.reset()
+                viewModel.resetGames(context: context)
                 avatarStore.remove()
                 character = selectedCharacter
             }
@@ -152,7 +157,7 @@ struct ParentSettingsView: View {
                         viewModel.balance = value
                         viewModel.isCustomAmount = false
                     } label: {
-                        Text(value, format: .number.locale(viewModel.arabic))
+                        Text(BasketTexts.number(value))
                             .foregroundStyle(textColor)
                             .frame(maxWidth: .infinity, minHeight: 64)
                             .background(fill, in: RoundedRectangle(cornerRadius: 16))

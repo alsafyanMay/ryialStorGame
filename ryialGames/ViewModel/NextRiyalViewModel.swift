@@ -2,6 +2,9 @@
 //  NextRiyalViewModel.swift
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
 //
+//  Holds the state, handles taps, and decides what Lulu writes.
+//  No colors or layout here: that is the view's job.
+//
 
 import Observation
 import UIKit
@@ -15,12 +18,15 @@ final class NextRiyalViewModel {
     let rounds: [NextRiyal.Round]
     private(set) var roundIndex = 0
 
-
+    /// `nil` is an empty slot. Why not a plain list: when a coin leaves the
+    /// middle, the other coins should stay where the learner put them.
     private(set) var slots: [NextRiyal.Piece?] = []
 
+    /// One piece of each kind. The tapped piece itself moves to the tray and a
+    /// fresh copy takes its place, which is what makes the wallet unlimited.
     private(set) var wallet = NextRiyal.Riyal.allCases.map { NextRiyal.Piece(riyal: $0) }
 
-
+    /// Stored because the popup waits 0.6 s after the phase becomes `overpaid`.
     private(set) var isPopupVisible = false
 
     private(set) var isHintVisible = false        // gold border on the 1-riyal coin
@@ -28,16 +34,25 @@ final class NextRiyalViewModel {
     private(set) var areNotesLocked = false       // 5 and 10 rest after "نجرب"
     private(set) var isExplainingHalalas = false  // Lulu is talking about the 50 halalas
 
-    
+    /// Times the "too much money" popup appeared. The stars come from it.
+    private(set) var mistakes = 0
+    var stars: Int { LevelStars.count(mistakes: mistakes) }
+
+    /// Internal, not private, so a test can wait for the popup.
     @ObservationIgnored private(set) var popupTask: Task<Void, Never>?
     @ObservationIgnored private let popupDelay: Duration
 
+    /// The team's recorded voices, handed in by the view (it has the @Query).
+    @ObservationIgnored var voices: [Voice] = []
 
+    /// Why a `nil` default: default values can run outside the main actor, but
+    /// the body of this init always runs on it, so we read the rounds there.
     init(
         rounds: [NextRiyal.Round]? = nil,
         popupDelay: Duration = .milliseconds(600)
     ) {
-        let rounds = rounds ?? NextRiyal.Round.level
+        // First play: easy to hard. After the level is finished: a new order.
+        let rounds = rounds ?? RoundOrder.next(NextRiyal.Round.level, level: 4) { $0.priceInHalalas }
         precondition(!rounds.isEmpty, "The level needs at least one round")
         self.rounds = rounds
         self.popupDelay = popupDelay
@@ -53,8 +68,8 @@ final class NextRiyalViewModel {
         NextRiyal.phase(for: slots.compactMap { $0?.riyal }, target: target)
     }
 
-    /// Only 1-riyal coins count, so a note never makes the counter jump.
-    var coinCount: Int { slots.filter { $0?.riyal == .one }.count }
+    /// How much money is in the tray: a 5-riyal note counts as 5.
+    var paidTotal: Int { slots.compactMap { $0?.riyal.rawValue }.reduce(0, +) }
     var firstEmptySlot: Int? { slots.firstIndex { $0 == nil } }
 
     // MARK: - Texts
@@ -62,14 +77,16 @@ final class NextRiyalViewModel {
     var luluLine: String {
         if isExplainingHalalas { return "هذي ٥٠ هللة، يعني نص ريال" }
         if phase == .correct { return "دفعنا \(NextRiyal.arabic(target)) ريال" }
+        // Too much money: never ask for one more riyal here.
+        if phase == .overpaid { return popupTitle }
         if areNotesLocked { return "نحط ريال ريال" }
         if isHintVisible { return "اضغط على الريال" }
-        if coinCount == 0 { return "السعر \(round.pricePhrase)، كم ندفع؟" }
-        // Based on what is left, so it is right for targets of 2, 3 and 4.
-        return target - coinCount == 1 ? "نزيد ريال واحد" : "كمان ريال"
+        if paidTotal == 0 { return "السعر \(round.pricePhrase)، كم ندفع؟" }
+        // Based on what is left, so it is right for targets of 2, 3, 4 and 5.
+        return target - paidTotal == 1 ? "نزيد ريال واحد" : "كمان ريال"
     }
 
-    var counterText: String { "\(NextRiyal.arabic(coinCount)) من \(NextRiyal.arabic(target))" }
+    var counterText: String { "\(NextRiyal.arabic(paidTotal)) من \(NextRiyal.arabic(target))" }
     var successText: String { "صح! \(NextRiyal.arabic(target)) ريال" }
     var captionText: String { "السعر \(round.pricePhrase)، ندفع \(NextRiyal.arabic(target))" }
     let popupTitle = "هذي أكثر من السعر"
@@ -77,8 +94,14 @@ final class NextRiyalViewModel {
 
     // MARK: - Screen life
 
-    /// Cancels the pending popup when the learner leaves.
-    func stop() { popupTask?.cancel() }
+    /// Cancels the pending popup and the voice when the learner leaves.
+    func stop() {
+        popupTask?.cancel()
+        VoicePlayer.shared.stop(ifKeyStartsWith: "lvl4_round")
+    }
+
+    /// Lulu reads the question of the current round.
+    func playQuestion() { playVoice("q") }
 
     // MARK: - Taps
 
@@ -99,7 +122,9 @@ final class NextRiyalViewModel {
 
         switch phase {
         case .overpaid: showPopupSoon()
-        case .correct: announce("صح! \(luluLine)")
+        case .correct:
+            announce("صح! \(luluLine)")
+            playVoice("right")
         case .empty, .paying: announce(luluLine)
         }
     }
@@ -144,10 +169,13 @@ final class NextRiyalViewModel {
         announce(luluLine)
     }
 
-    /// The speaker button. Silent until the team's sounds are added in `announce`.
-    func repeatLine() { announce(luluLine) }
+    /// The speaker button: Lulu reads the question again.
+    func repeatLine() {
+        announce(luluLine)
+        playQuestion()
+    }
 
-    /// "نجرب": takes back only the extra note. Correct coins stay, because
+    /// "نجرب": takes back only the notes. Correct coins stay, because
     /// losing good work feels like a punishment.
     func retry() {
         guard phase == .overpaid else { return }
@@ -165,6 +193,7 @@ final class NextRiyalViewModel {
     func next(onFinish: () -> Void) {
         guard phase == .correct else { return }
         guard roundIndex + 1 < rounds.count else {
+            RoundOrder.save(rounds.map { String($0.priceInHalalas) }, level: 4)
             onFinish()
             return
         }
@@ -172,15 +201,21 @@ final class NextRiyalViewModel {
         slots = Array(repeating: nil, count: target)
         clearHelp()
         announce(luluLine)
+        playQuestion()
     }
 
     // MARK: - Helpers
 
-    /// Every line Lulu says passes through here, so the team's recorded sounds
-    /// can be added in this one place. For now it only serves VoiceOver users.
+    /// Reads the line for VoiceOver users. The recorded voices are in `playVoice`.
     private func announce(_ text: String) {
         guard UIAccessibility.isVoiceOverRunning else { return }
         UIAccessibility.post(notification: .announcement, argument: text)
+    }
+
+    /// Plays "lvl4_round1_q", "lvl4_round1_right", "lvl4_round1_wrong"...
+    /// The number is the price, not the position, because the rounds get shuffled.
+    private func playVoice(_ part: String) {
+        VoicePlayer.shared.play(key: "lvl4_round\(round.wholeRiyals)_\(part)", voices: voices)
     }
 
     private func clearHelp() {
@@ -194,8 +229,10 @@ final class NextRiyalViewModel {
         popupTask = Task { [weak self, popupDelay] in
             try? await Task.sleep(for: popupDelay)
             guard !Task.isCancelled, let self, self.phase == .overpaid else { return }
+            self.mistakes += 1
             self.isPopupVisible = true
             self.announce("\(self.popupTitle). \(self.popupMessage)")
+            self.playVoice("wrong")
         }
     }
 }

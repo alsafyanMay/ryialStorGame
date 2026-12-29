@@ -3,21 +3,31 @@
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
 //
 
+import SwiftData
 import SwiftUI
 import UIKit
 
 struct NextRiyalView: View {
     private let onBack: () -> Void
-    private let onFinish: () -> Void
+    private let onFinish: (Int) -> Void
+    private let onNextLevel: () -> Void
 
     @State private var viewModel = NextRiyalViewModel()
+    @Query private var voices: [Voice]
+    /// بعد آخر جولة تطلع صفحة التحفيز.
+    @State private var showsReward = false
     @Namespace private var money
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(onBack: @escaping () -> Void = {}, onFinish: @escaping () -> Void = {}) {
+    init(
+        onBack: @escaping () -> Void = {},
+        onFinish: @escaping (Int) -> Void = { _ in },
+        onNextLevel: @escaping () -> Void = {}
+    ) {
         self.onBack = onBack
         self.onFinish = onFinish
+        self.onNextLevel = onNextLevel
     }
 
     var body: some View {
@@ -42,6 +52,22 @@ struct NextRiyalView: View {
                 )
                 .transition(.opacity)
             }
+
+            if showsReward {
+                GameRewardView(
+                    message: "دفعنا بريال زيادة",
+                    stars: viewModel.stars,
+                    onHome: onBack,
+                    onPlayAgain: {
+                        viewModel = NextRiyalViewModel()
+                        showsReward = false
+                        viewModel.voices = voices
+                        viewModel.playQuestion()
+                    },
+                    onNextLevel: onNextLevel
+                )
+                .transition(.opacity)
+            }
         }
         // The popup appears from an async task, so it animates by value.
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: viewModel.isPopupVisible)
@@ -53,6 +79,11 @@ struct NextRiyalView: View {
         .sensoryFeedback(trigger: viewModel.phase) { _, new in
             new == .correct ? .success : nil // nothing on a mistake
         }
+        .onAppear {
+            viewModel.voices = voices
+            viewModel.playQuestion()
+        }
+        .onChange(of: voices.count) { viewModel.voices = voices }
         .onDisappear { viewModel.stop() }
     }
 
@@ -111,6 +142,8 @@ struct NextRiyalView: View {
 
     private var header: some View {
         HeaderBar(
+            round: viewModel.roundIndex + 1,
+            roundCount: viewModel.rounds.count,
             onBack: onBack,
             onSpeak: { viewModel.repeatLine() },
             onHelp: { viewModel.showHint() }
@@ -146,12 +179,22 @@ struct NextRiyalView: View {
         ZStack(alignment: .top) {
             if viewModel.phase == .correct {
                 Button {
-                    animated { viewModel.next(onFinish: onFinish) }
+                    animated {
+                        viewModel.next {
+                            showsReward = true
+                            onFinish(viewModel.stars)
+                        }
+                    }
                 } label: {
-                    Label("التالي", systemImage: "chevron.forward")
-                        .font(.title.weight(.medium))
-                        .foregroundStyle(Palette.button)
-                        .frame(minWidth: 400, minHeight: 84)
+                    HStack(spacing: 12) {
+                        Text("التالي")
+                        Image(systemName: "chevron.left")
+                            // Always points left, whatever the language direction.
+                            .environment(\.layoutDirection, .leftToRight)
+                    }
+                    .font(.title.weight(.medium))
+                    .foregroundStyle(Palette.button)
+                    .frame(minWidth: 400, minHeight: 84)
                 }
                 .buttonStyle(RaisedButtonStyle(edge: Palette.lilac, depth: 7, radius: 24))
                 .padding(.top, 122)
@@ -176,6 +219,9 @@ struct NextRiyalView: View {
 // MARK: - Header
 
 private struct HeaderBar: View {
+    /// Starts at 1.
+    let round: Int
+    let roundCount: Int
     let onBack: () -> Void
     let onSpeak: () -> Void
     let onHelp: () -> Void
@@ -194,10 +240,10 @@ private struct HeaderBar: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             AdaptiveRow(spacing: 22) {
-                Text("ادفع بريال زيادة")
+                Text(Level.title(order: 4))
                     .font(.title2)
                     .accessibilityAddTraits(.isHeader)
-                LevelDashes(current: 4, total: 5)
+                RoundDashes(current: round, total: roundCount)
             }
             .padding(.horizontal, 24)
             .frame(minWidth: 420, minHeight: 60)
@@ -229,21 +275,21 @@ private struct HeaderBar: View {
     }
 }
 
-/// Where this level sits in the whole game (4 of 5). It is not the round number.
-private struct LevelDashes: View {
+/// The current round out of all the rounds, like the other levels.
+private struct RoundDashes: View {
     let current: Int
     let total: Int
 
     var body: some View {
         HStack(spacing: 7) {
-            ForEach(1...total, id: \.self) { level in
+            ForEach(1...total, id: \.self) { round in
                 Capsule()
-                    .fill(level <= current ? Palette.button : Palette.lightLilac)
+                    .fill(round <= current ? Palette.button : Palette.lightLilac)
                     .frame(width: 26, height: 9)
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("المستوى \(NextRiyal.arabic(current)) من \(NextRiyal.arabic(total))")
+        .accessibilityLabel("السؤال \(NextRiyal.arabic(current)) من \(NextRiyal.arabic(total))")
     }
 }
 
@@ -276,15 +322,7 @@ private struct LuluAvatar: View {
     let size: CGFloat
 
     var body: some View {
-        AssetImage(name: "lulu") {
-            Image(systemName: "person.crop.circle.fill")
-                .resizable()
-                .foregroundStyle(Palette.focus)
-        }
-        .frame(width: size, height: size)
-        .background(Palette.lightLilac)
-        .clipShape(.circle)
-        .accessibilityHidden(true)
+        LuluFace().frame(width: size, height: size)
     }
 }
 
@@ -426,7 +464,7 @@ private struct SlotButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                shape.fill(isCoin ? Palette.green.opacity(0.18) : Palette.background)
+                shape.fill(isGood ? Palette.green.opacity(0.18) : Palette.background)
                 border
 
                 if let piece {
@@ -434,7 +472,7 @@ private struct SlotButton: View {
                         // Same id as in the wallet, so SwiftUI flies it between them.
                         // It must come before `.frame` to animate the size as well.
                         .matchedGeometryEffect(id: piece.id, in: money)
-                        .frame(maxWidth: isCoin ? 110 : 170, maxHeight: 110)
+                        .frame(maxWidth: piece.riyal == .one ? 110 : 170, maxHeight: 110)
                         .padding(8)
                         .id(piece.id)
                 } else {
@@ -447,7 +485,7 @@ private struct SlotButton: View {
             .frame(minWidth: 64, maxWidth: 210)
             .frame(height: 166)
             .overlay(alignment: .topLeading) {
-                if isCorrect {
+                if isCorrect && piece != nil {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title)
                         .foregroundStyle(Palette.card, Palette.greenText)
@@ -462,10 +500,15 @@ private struct SlotButton: View {
         .accessibilityHint(hint)
     }
 
-    private var isCoin: Bool { piece?.riyal == .one }
+    /// Green for a coin, and for any money once the answer is correct
+    /// (in the 4.5 round a 5-riyal note is the right answer).
+    private var isGood: Bool {
+        guard let piece else { return false }
+        return piece.riyal == .one || isCorrect
+    }
 
     @ViewBuilder private var border: some View {
-        if isCoin {
+        if isGood {
             shape.strokeBorder(Palette.green, lineWidth: 5)
         } else if piece != nil {
             // An extra note is neutral: not green, and never red.
@@ -625,7 +668,12 @@ private struct OverpaidPopup: View {
                 .foregroundStyle(Palette.text.opacity(0.75))
 
             Button(action: onRetry) {
-                Label("نجرب", systemImage: "arrow.clockwise")
+                // Right to left: the word first, then the icon on its left.
+                HStack(spacing: 12) {
+                    Text("نجرب")
+                    Image(systemName: "arrow.clockwise")
+                        .accessibilityHidden(true)
+                }
                     .font(.title2.weight(.medium))
                     .foregroundStyle(Palette.textOnGold)
                     .frame(minWidth: 340, minHeight: 76)
@@ -841,9 +889,5 @@ private enum Palette {
 
 #Preview("Landscape", traits: .landscapeLeft) {
     NextRiyalView()
-}
-
-#Preview("Large text", traits: .landscapeLeft) {
-    NextRiyalView()
-        .environment(\.dynamicTypeSize, .accessibility2)
+        .modelContainer(for: [Level.self, Voice.self], inMemory: true)
 }

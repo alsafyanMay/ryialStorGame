@@ -11,14 +11,18 @@ import SwiftUI
 
 /// تنفتح بعد أي لعبة:
 ///
-///     GameRewardView(message: "اشترينا من البقالة", onHome: { ... }, onPlayAgain: { ... })
+///     GameRewardView(message: "عدّينا كل العلب", onHome: { ... }, onPlayAgain: { ... }, onNextLevel: { ... })
+///
+/// بدون `onNextLevel` (آخر مستوى) يصير الزر الكبير «نرجع للمدينة».
 struct GameRewardView: View {
     @StateObject private var viewModel: GameRewardViewModel
 
-    init(message: String, onHome: @escaping () -> Void, onPlayAgain: @escaping () -> Void) {
+    init(message: String, stars: Int = 3, onHome: @escaping () -> Void, onPlayAgain: @escaping () -> Void,
+         onNextLevel: (() -> Void)? = nil) {
         _ = RewardFont.registerOnce
         _viewModel = StateObject(wrappedValue: GameRewardViewModel(
-            reward: GameReward(message: message), onHome: onHome, onPlayAgain: onPlayAgain))
+            reward: GameReward(message: message, stars: stars), onHome: onHome, onPlayAgain: onPlayAgain,
+            onNextLevel: onNextLevel))
     }
 
     var body: some View {
@@ -63,8 +67,9 @@ private struct RewardContent: View {
             RewardText(viewModel.reward.title, 52).rewardPlace(640, 222, 500, 78)
             ForEach(0..<stars.count, id: \.self) { i in
                 ZStack {
-                    RewardStar().fill(RewardColor.gold)
-                    RewardStar().stroke(RewardColor.gold, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round, dash: []))
+                    let color = i < viewModel.reward.stars ? RewardColor.gold : RewardColor.emptyStar
+                    RewardStar().fill(color)
+                    RewardStar().stroke(color, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round, dash: []))
                 }
                 .scaleEffect(viewModel.starsShown ? 1 : 0.1)
                 .opacity(viewModel.starsShown ? 1 : 0)
@@ -73,26 +78,28 @@ private struct RewardContent: View {
                 .rewardPlace(stars[i].0, stars[i].1, stars[i].2, stars[i].3)
             }
             RewardText(viewModel.reward.message, 28).rewardPlace(640, 428, 500, 42)
-            Button { viewModel.goHome() } label: {
+            Button { viewModel.mainTapped() } label: {
                 ZStack {
                     RewardCard(radius: 26, fill: RewardColor.deep, shadow: RewardColor.light, depth: 6)
                     HStack(spacing: 18) {
-                        RewardText("نرجع للمدينة", 28, color: .white)
-                        RewardChevron().stroke(Color.white, style: StrokeStyle(lineWidth: 3.3, lineCap: .round, lineJoin: .round, dash: [])).frame(width: 8, height: 16)
+                        // «التالي» سهمه على اليسار ويأشر لليسار، والرجوع على اليمين
+                        if viewModel.hasNextLevel { chevron.rotationEffect(.degrees(180)) }
+                        RewardText(viewModel.mainTitle, 28, color: .white)
+                        if !viewModel.hasNextLevel { chevron }
                     }
                 }
             }
             .buttonStyle(RewardPressStyle())
             .rewardPlace(680, 490, 420, 80)
-            .accessibilityLabel("نرجع للمدينة")
+            .accessibilityLabel(viewModel.mainTitle)
             Button { viewModel.playAgain() } label: {
                 ZStack {
                     RoundedRectangle(cornerRadius: 26).fill(RewardColor.tint)
                     HStack(spacing: 13) {
-                        RewardText("نلعب مرة ثانية", 23, color: RewardColor.deep)
                         Image(systemName: "arrow.clockwise")
                             .font(.system(size: 17, weight: .bold))
                             .foregroundColor(RewardColor.deep)
+                        RewardText("نلعب مرة ثانية", 23, color: RewardColor.deep)
                     }
                 }
             }
@@ -116,6 +123,12 @@ private struct RewardContent: View {
         }
         .onAppear { viewModel.pageAppeared() }
     }
+
+    private var chevron: some View {
+        RewardChevron()
+            .stroke(Color.white, style: StrokeStyle(lineWidth: 3.3, lineCap: .round, lineJoin: .round, dash: []))
+            .frame(width: 8, height: 16)
+    }
 }
 
 // MARK: - أدوات الصفحة
@@ -127,6 +140,7 @@ private enum RewardColor {
     static let tint = Color(reward: 0xF1ECF7)
     static let ink = Color(reward: 0x221A2C)
     static let gold = Color(reward: 0xC9A24A)
+    static let emptyStar = Color(reward: 0xE3D8F0)
 }
 
 private extension Color {
@@ -221,6 +235,14 @@ private enum RewardFont {
     }()
 }
 
-#Preview("صفحة التحفيز", traits: .landscapeLeft) {
+#Preview("فيه مستوى تالي", traits: .landscapeLeft) {
+    GameRewardView(message: "عدّينا كل العلب", onHome: {}, onPlayAgain: {}, onNextLevel: {})
+}
+
+#Preview("نجمتين", traits: .landscapeLeft) {
+    GameRewardView(message: "عدّينا كل العلب", stars: 2, onHome: {}, onPlayAgain: {}, onNextLevel: {})
+}
+
+#Preview("آخر مستوى", traits: .landscapeLeft) {
     GameRewardView(message: "اشترينا من البقالة", onHome: {}, onPlayAgain: {})
 }
