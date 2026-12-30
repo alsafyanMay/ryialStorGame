@@ -79,6 +79,10 @@ enum SeedData {
         (4, "lvl4_round4_q", "الشيبس بأربع ريالات ونص. كم ندفع؟", "level4-round4-q"),
         (4, "lvl4_round4_right", "صح! أحسنت. دفعنا خمس ريالات.", "level4-round4-right"),
         (4, "lvl4_round4_wrong", "هذي أكثر من السعر. نبي خمس ريالات بس، نجرب مرة ثانية.", "level4-round4-wrong"),
+        (4, "lvl4_round1_short", "ريال واحد ما يكفي، باقي نص. نحط ريال كمان عشان يكفي.", "level4-round1-short"),
+        (4, "lvl4_round2_short", "ريالين ما تكفي، باقي نص. نحط ريال كمان عشان يكفي.", "level4-round2-short"),
+        (4, "lvl4_round3_short", "ثلاث ريالات ما تكفي، باقي نص. نحط ريال كمان عشان يكفي.", "level4-round3-short"),
+        (4, "lvl4_round4_short", "أربع ريالات ما تكفي، باقي نص. نحط ريال كمان عشان يكفي.", "level4-round4-short"),
 
         (nil, "wallet-q1","هذي فلوسنا في المحفظه","wallet-q"),
         (nil,"wallet-you-cant-buy","ماتكفي الفلوس دور شي ارخص","wallet you cant buy"),

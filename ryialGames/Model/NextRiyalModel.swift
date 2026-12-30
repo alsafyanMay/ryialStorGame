@@ -1,15 +1,10 @@
 //
 //  NextRiyalModel.swift
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
-//
-//  The facts and the rule of the game. No SwiftUI here, so it is easy to test.
-//
+//  Hadeel Awaji
 
 import Foundation
 
-/// A namespace for this level.
-/// Why: five of us merge into one app. `NextRiyal.Round` can't clash with the
-/// team's SwiftData `Round` and `Money`, or a teammate's own `Phase` or `Riyal`.
 enum NextRiyal {
 
     // MARK: - Money
@@ -49,6 +44,12 @@ enum NextRiyal {
             hasHalfRiyal ? "\(arabic(wholeRiyals))٫٥" : arabic(wholeRiyals)
         }
 
+        /// How much is still missing after paying some whole riyals.
+        /// 350 and 3 riyals paid -> 50 (half a riyal). Never below 0.
+        func missingHalalas(afterPaying riyals: Int) -> Int {
+            max(0, priceInHalalas - riyals * 100)
+        }
+
         /// How people say the price: "ريال ونص", "٢ ونص".
         var pricePhrase: String {
             guard hasHalfRiyal else { return "\(priceText) ريال" }
@@ -82,7 +83,25 @@ enum NextRiyal {
         return total == target ? .correct : .paying
     }
 
-    // MARK: - Arabic numbers
+    // MARK: - Arabic words
+
+    /// Arabic changes the word with the number: ريال، ريالين، ٣ ريالات، ١١ ريال.
+    static func riyals(_ count: Int) -> String {
+        switch count {
+        case 1: "ريال"
+        case 2: "ريالين"
+        case 3...10: "\(arabic(count)) ريالات"
+        default: "\(arabic(count)) ريال"
+        }
+    }
+
+    /// 50 -> "نص ريال", 150 -> "ريال ونص", 300 -> "٣ ريالات".
+    static func amount(halalas: Int) -> String {
+        let whole = halalas / 100
+        let hasHalf = halalas % 100 == 50
+        guard whole > 0 else { return hasHalf ? "نص ريال" : "" }
+        return hasHalf ? "\(riyals(whole)) ونص" : riyals(whole)
+    }
 
     /// We swap the digits ourselves. Why: a formatter can still pick 1, 2, 3
     /// depending on the device, and the learner must always see ١ ٢ ٣.

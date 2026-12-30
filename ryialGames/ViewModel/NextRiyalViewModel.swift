@@ -1,6 +1,7 @@
 //
 //  NextRiyalViewModel.swift
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
+//  Hadeel Awaji
 //
 //  Holds the state, handles taps, and decides what Lulu writes.
 //  No colors or layout here: that is the view's job.
@@ -18,9 +19,10 @@ final class NextRiyalViewModel {
     let rounds: [NextRiyal.Round]
     private(set) var roundIndex = 0
 
-    /// `nil` is an empty slot. Why not a plain list: when a coin leaves the
-    /// middle, the other coins should stay where the learner put them.
-    private(set) var slots: [NextRiyal.Piece?] = []
+    /// The money in the tray, in the order it was paid.
+    /// Why a growing list and not a row of empty places: the number of empty
+    /// places would tell the answer. Now the learner has to think "is it enough?".
+    private(set) var paid: [NextRiyal.Piece] = []
 
     /// One piece of each kind. The tapped piece itself moves to the tray and a
     /// fresh copy takes its place, which is what makes the wallet unlimited.
@@ -56,7 +58,6 @@ final class NextRiyalViewModel {
         precondition(!rounds.isEmpty, "The level needs at least one round")
         self.rounds = rounds
         self.popupDelay = popupDelay
-        slots = Array(repeating: nil, count: rounds[0].target)
     }
 
     // MARK: - Derived state (always in sync with the tray)
@@ -65,32 +66,50 @@ final class NextRiyalViewModel {
     var target: Int { round.target }
 
     var phase: NextRiyal.Phase {
-        NextRiyal.phase(for: slots.compactMap { $0?.riyal }, target: target)
+        NextRiyal.phase(for: paid.map(\.riyal), target: target)
     }
 
     /// How much money is in the tray: a 5-riyal note counts as 5.
-    var paidTotal: Int { slots.compactMap { $0?.riyal.rawValue }.reduce(0, +) }
-    var firstEmptySlot: Int? { slots.firstIndex { $0 == nil } }
+    var paidTotal: Int { paid.reduce(0) { $0 + $1.riyal.rawValue } }
+
+    /// Room for one more than the answer, so the learner can go past it and learn.
+    var canAddMore: Bool {
+        (phase == .empty || phase == .paying) && paid.count < target + 1
+    }
+
+    var missingHalalas: Int { round.missingHalalas(afterPaying: paidTotal) }
+    var isEnough: Bool { missingHalalas == 0 }
+
+    /// The moment the lesson is about: all the whole riyals of the price are
+    /// paid (3 for 3.5), and it is still not enough.
+    var isJustShort: Bool { paidTotal == round.wholeRiyals && round.hasHalfRiyal }
 
     // MARK: - Texts
 
     var luluLine: String {
         if isExplainingHalalas { return "هذي ٥٠ هللة، يعني نص ريال" }
-        if phase == .correct { return "دفعنا \(NextRiyal.arabic(target)) ريال" }
+        if phase == .correct { return "كذا تكفي! دفعنا \(NextRiyal.riyals(paidTotal))" }
         // Too much money: never ask for one more riyal here.
         if phase == .overpaid { return popupTitle }
         if areNotesLocked { return "نحط ريال ريال" }
         if isHintVisible { return "اضغط على الريال" }
         if paidTotal == 0 { return "السعر \(round.pricePhrase)، كم ندفع؟" }
-        // Based on what is left, so it is right for targets of 2, 3, 4 and 5.
-        return target - paidTotal == 1 ? "نزيد ريال واحد" : "كمان ريال"
+        if isJustShort {
+            let paidWords = paidTotal == 1 ? "ريال واحد ما يكفي" : "\(NextRiyal.riyals(paidTotal)) ما تكفي"
+            return "\(paidWords)، باقي نص"
+        }
+        return "كمان ريال"
     }
 
-    var counterText: String { "\(NextRiyal.arabic(paidTotal)) من \(NextRiyal.arabic(target))" }
-    var successText: String { "صح! \(NextRiyal.arabic(target)) ريال" }
-    var captionText: String { "السعر \(round.pricePhrase)، ندفع \(NextRiyal.arabic(target))" }
+    /// Under the "is it enough?" bar.
+    var enoughText: String {
+        guard paidTotal > 0 else { return "" }
+        return isEnough ? "تكفي" : "ما تكفي، باقي \(NextRiyal.amount(halalas: missingHalalas))"
+    }
+
+    var successText: String { "صح! \(NextRiyal.riyals(paidTotal))" }
     let popupTitle = "هذي أكثر من السعر"
-    var popupMessage: String { "نبي \(NextRiyal.arabic(target)) ريال بس" }
+    var popupMessage: String { "نبي \(NextRiyal.riyals(target)) بس" }
 
     // MARK: - Screen life
 
@@ -110,12 +129,12 @@ final class NextRiyalViewModel {
     func tapWallet(_ riyal: NextRiyal.Riyal) {
         // After a note lands we wait for the popup, so a double tap does nothing.
         guard phase == .empty || phase == .paying,
+              canAddMore,
               !isLocked(riyal),
-              let slot = firstEmptySlot,
               let index = wallet.firstIndex(where: { $0.riyal == riyal })
         else { return }
 
-        slots[slot] = wallet[index]
+        paid.append(wallet[index])
         wallet[index] = NextRiyal.Piece(riyal: riyal)
         clearHelp()
         areNotesLocked = false
@@ -125,19 +144,18 @@ final class NextRiyalViewModel {
         case .correct:
             announce("صح! \(luluLine)")
             playVoice("right")
-        case .empty, .paying: announce(luluLine)
+        case .empty, .paying:
+            announce(luluLine)
+            // "ما تكفي، باقي نص": the voice that explains why one more riyal.
+            if isJustShort { playVoice("short") }
         }
     }
 
-    func tapSlot(_ slot: Int) {
-        guard slots.indices.contains(slot), phase != .correct, !isPopupVisible else { return }
+    /// Tapping money in the tray sends it back to the wallet.
+    func takeBack(at position: Int) {
+        guard paid.indices.contains(position), phase != .correct, !isPopupVisible else { return }
 
-        guard let piece = slots[slot] else {
-            showHint()
-            return
-        }
-
-        slots[slot] = nil
+        let piece = paid.remove(at: position)
         // The same piece goes back, so the animation can follow it home.
         if let index = wallet.firstIndex(where: { $0.riyal == piece.riyal }) {
             wallet[index] = piece
@@ -151,7 +169,7 @@ final class NextRiyalViewModel {
         }
     }
 
-    /// Used by an empty "+" slot and by the help button.
+    /// Used by the "+" place in the tray and by the help button.
     func showHint() {
         guard phase == .empty || phase == .paying else {
             repeatLine()
@@ -180,9 +198,7 @@ final class NextRiyalViewModel {
     func retry() {
         guard phase == .overpaid else { return }
         popupTask?.cancel()
-        for index in slots.indices where slots[index]?.riyal != .one {
-            slots[index] = nil
-        }
+        paid.removeAll { $0.riyal != .one }
         isPopupVisible = false
         areNotesLocked = true
         isHintVisible = true
@@ -198,7 +214,7 @@ final class NextRiyalViewModel {
             return
         }
         roundIndex += 1
-        slots = Array(repeating: nil, count: target)
+        paid = []
         clearHelp()
         announce(luluLine)
         playQuestion()
@@ -212,7 +228,7 @@ final class NextRiyalViewModel {
         UIAccessibility.post(notification: .announcement, argument: text)
     }
 
-    /// Plays "lvl4_round1_q", "lvl4_round1_right", "lvl4_round1_wrong"...
+    /// Plays "lvl4_round1_q", "lvl4_round1_short", "lvl4_round1_right", "lvl4_round1_wrong"...
     /// The number is the price, not the position, because the rounds get shuffled.
     private func playVoice(_ part: String) {
         VoicePlayer.shared.play(key: "lvl4_round\(round.wholeRiyals)_\(part)", voices: voices)

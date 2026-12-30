@@ -1,6 +1,7 @@
 //
 //  NextRiyalView.swift
 //  متجر الريال - Level 4 "ادفع بريال زيادة"
+//  Hadeel Awaji
 //
 
 import SwiftData
@@ -74,7 +75,7 @@ struct NextRiyalView: View {
         .foregroundStyle(Palette.text)
         .environment(\.layoutDirection, .rightToLeft)
         .environment(\.locale, Locale(identifier: "ar_SA"))
-        .sensoryFeedback(.impact(weight: .light), trigger: viewModel.slots)
+        .sensoryFeedback(.impact(weight: .light), trigger: viewModel.paid)
         .sensoryFeedback(.impact(weight: .light), trigger: viewModel.shakeCount)
         .sensoryFeedback(trigger: viewModel.phase) { _, new in
             new == .correct ? .success : nil // nothing on a mistake
@@ -169,9 +170,12 @@ struct NextRiyalView: View {
     private var paymentArea: some View {
         AdaptiveRow(spacing: 26) {
             ProductCard(round: viewModel.round)
-            TrayCard(viewModel: viewModel, money: money) { slot in
-                animated { viewModel.tapSlot(slot) }
-            }
+            TrayCard(
+                viewModel: viewModel,
+                money: money,
+                onTakeBack: { position in animated { viewModel.takeBack(at: position) } },
+                onAdd: { viewModel.showHint() }
+            )
         }
     }
 
@@ -409,40 +413,39 @@ private struct ProductCard: View {
 private struct TrayCard: View {
     let viewModel: NextRiyalViewModel
     let money: Namespace.ID
-    let onTapSlot: (Int) -> Void
+    let onTakeBack: (Int) -> Void
+    let onAdd: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
-            AdaptiveRow(spacing: 12) {
-                Text("الفلوس هنا")
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Text(viewModel.counterText)
-                    .foregroundStyle(Palette.button)
-                    .accessibilityLabel("حطينا \(viewModel.counterText)")
-            }
-            .font(.title2)
-            .padding(.horizontal, 8)
+            Text("الفلوس هنا")
+                .font(.title2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 8)
+                .accessibilityAddTraits(.isHeader)
 
             Spacer(minLength: 12)
 
-            HStack(spacing: 24) {
-                ForEach(viewModel.slots.indices, id: \.self) { index in
-                    SlotButton(
-                        number: index + 1,
-                        piece: viewModel.slots[index],
-                        isNext: index == viewModel.firstEmptySlot,
+            // Only the money that was paid, then one place for more.
+            // No row of empty places: their number would give the answer away.
+            HStack(spacing: 20) {
+                ForEach(Array(viewModel.paid.enumerated()), id: \.element.id) { position, piece in
+                    PaidMoney(
+                        piece: piece,
                         isCorrect: viewModel.phase == .correct,
                         money: money,
-                        action: { onTapSlot(index) }
+                        action: { onTakeBack(position) }
                     )
                 }
+                if viewModel.canAddMore {
+                    AddPlace(action: onAdd)
+                }
             }
+            .frame(maxWidth: .infinity)
 
             Spacer(minLength: 12)
 
-            Text(viewModel.captionText)
-                .font(.title2)
+            EnoughBar(viewModel: viewModel)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 22)
@@ -451,10 +454,8 @@ private struct TrayCard: View {
     }
 }
 
-private struct SlotButton: View {
-    let number: Int
-    let piece: NextRiyal.Piece?
-    let isNext: Bool
+private struct PaidMoney: View {
+    let piece: NextRiyal.Piece
     let isCorrect: Bool
     let money: Namespace.ID
     let action: () -> Void
@@ -465,27 +466,21 @@ private struct SlotButton: View {
         Button(action: action) {
             ZStack {
                 shape.fill(isGood ? Palette.green.opacity(0.18) : Palette.background)
-                border
+                // An extra note is neutral: not green, and never red.
+                shape.strokeBorder(isGood ? Palette.green : Palette.focus, lineWidth: 5)
 
-                if let piece {
-                    MoneyImage(riyal: piece.riyal)
-                        // Same id as in the wallet, so SwiftUI flies it between them.
-                        // It must come before `.frame` to animate the size as well.
-                        .matchedGeometryEffect(id: piece.id, in: money)
-                        .frame(maxWidth: piece.riyal == .one ? 110 : 170, maxHeight: 110)
-                        .padding(8)
-                        .id(piece.id)
-                } else {
-                    Image(systemName: "plus")
-                        .font(.largeTitle.weight(.semibold))
-                        .foregroundStyle(isNext ? Palette.focus : Palette.lilac)
-                }
+                MoneyImage(riyal: piece.riyal)
+                    // Same id as in the wallet, so SwiftUI flies it between them.
+                    // It must come before `.frame` to animate the size as well.
+                    .matchedGeometryEffect(id: piece.id, in: money)
+                    .frame(maxWidth: piece.riyal == .one ? 100 : 160, maxHeight: 100)
+                    .padding(8)
+                    .id(piece.id)
             }
-            // At most 210 wide, so two slots are not wider than three.
-            .frame(minWidth: 64, maxWidth: 210)
-            .frame(height: 166)
+            .frame(minWidth: 64, maxWidth: 190)
+            .frame(height: 140)
             .overlay(alignment: .topLeading) {
-                if isCorrect && piece != nil {
+                if isCorrect {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title)
                         .foregroundStyle(Palette.card, Palette.greenText)
@@ -496,41 +491,113 @@ private struct SlotButton: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityHint(hint)
+        .accessibilityLabel(isCorrect ? "\(piece.riyal.label)، صح" : piece.riyal.label)
+        .accessibilityHint(isCorrect ? "" : "اضغط عشان ترجعه للمحفظة")
     }
 
     /// Green for a coin, and for any money once the answer is correct
     /// (in the 4.5 round a 5-riyal note is the right answer).
-    private var isGood: Bool {
-        guard let piece else { return false }
-        return piece.riyal == .one || isCorrect
-    }
+    private var isGood: Bool { piece.riyal == .one || isCorrect }
+}
 
-    @ViewBuilder private var border: some View {
-        if isGood {
-            shape.strokeBorder(Palette.green, lineWidth: 5)
-        } else if piece != nil {
-            // An extra note is neutral: not green, and never red.
-            shape.strokeBorder(Palette.focus, lineWidth: 5)
-        } else {
-            // The next slot is darker and thicker, so there is one clear place to look.
-            shape.strokeBorder(
-                isNext ? Palette.focus : Palette.lilac,
-                style: StrokeStyle(lineWidth: isNext ? 5 : 4, dash: [10, 7])
-            )
+/// The place where the next money goes. Tapping it shows which coin to take.
+private struct AddPlace: View {
+    let action: () -> Void
+
+    private let shape = RoundedRectangle(cornerRadius: 24)
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus")
+                .font(.largeTitle.weight(.semibold))
+                .foregroundStyle(Palette.focus)
+                .frame(minWidth: 64, maxWidth: 140)
+                .frame(height: 140)
+                .background { shape.fill(Palette.background) }
+                .overlay {
+                    shape.strokeBorder(Palette.focus, style: StrokeStyle(lineWidth: 5, dash: [10, 7]))
+                }
+                .contentShape(shape)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("مكان للفلوس")
+        .accessibilityHint("اضغط للمساعدة")
+    }
+}
+
+/// "Is it enough?" The gold mark is the price: the fill has to pass it.
+/// Why a bar: "half a riyal is missing" is hard to say, but easy to see.
+private struct EnoughBar: View {
+    let viewModel: NextRiyalViewModel
+
+    private let markWidth: CGFloat = 110
+    private let barHeight: CGFloat = 26
+
+    var body: some View {
+        let round = viewModel.round
+        // The bar ends one riyal after the answer, so the price is never at the edge.
+        let end = round.target + 1
+
+        VStack(spacing: 10) {
+            GeometryReader { proxy in
+                let width = proxy.size.width
+                let pointsPerHalala = width / CGFloat(end * 100)
+
+                // `.leading` and leading padding flip by themselves in Arabic,
+                // so the bar fills from the right like the text.
+                ZStack(alignment: .bottomLeading) {
+                    Capsule()
+                        .fill(Palette.background)
+                        .frame(height: barHeight)
+
+                    Capsule()
+                        .fill(viewModel.isEnough ? Palette.green : Palette.focus)
+                        .frame(
+                            width: min(CGFloat(viewModel.paidTotal * 100) * pointsPerHalala, width),
+                            height: barHeight
+                        )
+
+                    // One small line for each riyal, so the steps can be counted.
+                    ForEach(1..<end, id: \.self) { riyal in
+                        Capsule()
+                            .fill(Palette.card)
+                            .frame(width: 3, height: 12)
+                            .padding(.leading, CGFloat(riyal * 100) * pointsPerHalala - 1.5)
+                            .padding(.bottom, (barHeight - 12) / 2)
+                    }
+
+                    VStack(spacing: 4) {
+                        Text("السعر \(round.priceText)")
+                            .font(.headline)
+                            .minimumScaleFactor(0.6)
+                            .lineLimit(1)
+                        Capsule()
+                            .fill(Palette.gold)
+                            .frame(width: 6, height: barHeight + 14)
+                    }
+                    .frame(width: markWidth)
+                    .padding(.leading, max(0, CGFloat(round.priceInHalalas) * pointsPerHalala - markWidth / 2))
+                    .padding(.bottom, -7)
+                }
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            }
+            .frame(height: 76)
+
+            // Color + icon + text, so the meaning never depends on color alone.
+            Label(viewModel.enoughText, systemImage: viewModel.isEnough ? "checkmark.circle.fill" : "hourglass")
+                .font(.title2)
+                .foregroundStyle(viewModel.isEnough ? Palette.greenText : Palette.text)
+                .opacity(viewModel.paidTotal == 0 ? 0 : 1) // keeps its place, no jump
+        }
+        .animation(.easeOut(duration: 0.3), value: viewModel.paidTotal)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
     }
 
-    private var label: String {
-        let place = "مكان \(NextRiyal.arabic(number))"
-        guard let piece else { return "\(place)، فاضي" }
-        return "\(place)، \(piece.riyal.label)\(isCorrect ? "، صح" : "")"
-    }
-
-    private var hint: String {
-        if isCorrect { return "" }
-        return piece == nil ? "اضغط للمساعدة" : "اضغط عشان ترجعه للمحفظة"
+    private var accessibilityText: String {
+        let price = "السعر \(viewModel.round.pricePhrase)"
+        guard viewModel.paidTotal > 0 else { return "\(price). ما دفعنا شي" }
+        return "\(price). دفعنا \(NextRiyal.riyals(viewModel.paidTotal)). \(viewModel.enoughText)"
     }
 }
 
