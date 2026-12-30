@@ -156,12 +156,9 @@ struct NextRiyalView: View {
             LuluBubble(text: viewModel.luluLine)
                 .layoutPriority(1) // takes its full width before the spacer
             Spacer(minLength: 0)
-            // Both share one place: first a helper, then the good news.
+            // The good news shows here once the answer is right.
             if viewModel.phase == .correct {
                 SuccessPill(text: viewModel.successText)
-                    .transition(.opacity)
-            } else {
-                HalalaButton { viewModel.tapHalalas() }
                     .transition(.opacity)
             }
         }
