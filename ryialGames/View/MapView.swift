@@ -72,7 +72,7 @@ struct MapView: View {
     var body: some View {
         levelButtons
             .background {
-                Image(.bank)
+                Image(character == .girl ? "bank" : "Bankboy")
                     .resizable()
                     .scaledToFill()
             }

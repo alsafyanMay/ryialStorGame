@@ -4,6 +4,7 @@ import SwiftUI
 struct ParentSettingsView: View {
 
     @State private var viewModel = ViewModel()
+    @State private var showLevels = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @ObservedObject private var avatarStore = AvatarStore.shared
@@ -37,6 +38,11 @@ struct ParentSettingsView: View {
             PlayerProfileView(name: $viewModel.name,
                               gender: $viewModel.gender,
                               genders: viewModel.genders)
+        }
+        .sheet(isPresented: $showLevels) {
+            LearningLevelCard()
+                .environment(\.layoutDirection, .rightToLeft)
+                .presentationSizing(.page)   // يكبّر النافذة
         }
         .onChange(of: viewModel.balance) { viewModel.saveWalletSettings() }
         .onChange(of: viewModel.childCanEdit) { viewModel.saveWalletSettings() }
@@ -126,15 +132,23 @@ struct ParentSettingsView: View {
 
             Divider()
 
-            HStack(spacing: 16) {
-                Image(systemName: "play")
-                    .foregroundStyle(Color.button)
-                    .frame(width: 48, height: 48)
-                    .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
-                Text("التقدم")
-                Spacer()
-                Text(viewModel.progressText)
-                    .foregroundStyle(.secondary)
+            // الضغط على التقدم يفتح المستويات
+            Button {
+                showLevels = true
+            } label: {
+                HStack(spacing: 16) {
+                    Image(systemName: "play")
+                        .foregroundStyle(Color.button)
+                        .frame(width: 48, height: 48)
+                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
+                    Text("التقدم")
+                    Spacer()
+                    Text(viewModel.progressText)
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "chevron.forward")
+                        .foregroundStyle(Color.button)
+                }
+                .contentShape(Rectangle())
             }
         }
         .padding(.horizontal, 24)
@@ -223,43 +237,39 @@ struct ParentSettingsView: View {
     private var questionsCard: some View {
         VStack(spacing: 16) {
             Toggle(isOn: $viewModel.dailyAllowance) {
-                HStack(spacing: 16) {
-                    Image(systemName: "clock")
-                        .foregroundStyle(Color.button)
-                        .frame(width: 48, height: 48)
-                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("مصروف يومي ثابت")
-                            .bold()
-                        Text("مبلغ منتظم يساعده على فهم الروتين اليومي")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                toggleLabel(icon: "clock",
+                            title: "مصروف يومي ثابت",
+                            subtitle: "مبلغ منتظم يساعده على فهم الروتين اليومي")
             }
 
             Divider()
 
             Toggle(isOn: $viewModel.childCanEdit) {
-                HStack(spacing: 16) {
-                    Image(systemName: "slider.horizontal.3")
-                        .foregroundStyle(Color.button)
-                        .frame(width: 48, height: 48)
-                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("تعديل المصروف بنفسه")
-                            .bold()
-                        Text("منحه مساحة أكبر للاختيار عندما يكون مستعداً")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                toggleLabel(icon: "slider.horizontal.3",
+                            title: "تعديل المصروف بنفسه",
+                            subtitle: "منحه مساحة أكبر للاختيار عندما يكون مستعداً")
             }
         }
         .tint(Color.button)
         .padding(.horizontal, 24)
         .padding(.vertical, 18)
         .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
+    }
+
+    private func toggleLabel(icon: String, title: String, subtitle: String) -> some View {
+        HStack(spacing: 16) {
+            Image(systemName: icon)
+                .foregroundStyle(Color.button)
+                .frame(width: 48, height: 48)
+                .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .bold()
+                Text(subtitle)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 
     private var tipsCard: some View {
@@ -291,6 +301,94 @@ struct ParentSettingsView: View {
     }
 }
 
+struct LearningLevelCard: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("learningLevel") private var level = 1
+
+    private let skills: [(icon: String, title: String)] = [
+        ("number", "العدّ"),
+        ("arrow.up.arrow.down", "معرفة الأقل والأكبر"),
+        ("banknote", "معرفة النقود وفئاتها"),
+        ("tag", "أسعار المنتجات"),
+        ("creditcard", "طريقة الدفع (مفاهيم مبسّطة)")
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                Text("مستوى اللاعب")
+                    .font(.title.bold())
+                    .padding(.bottom, 8)
+
+                beginnerCard
+                lockedCard("المستوى ٢: المتوسط")
+                lockedCard("المستوى ٣: المتقدم")
+
+                Button {
+                    level = 1
+                    dismiss()
+                } label: {
+                    Text("تم")
+                        .bold()
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Color.button, in: Capsule())
+                }
+                .padding(.top, 8)
+            }
+            .padding(28)
+        }
+        .background(Color("BackgroundColor"))
+        .foregroundStyle(Color.text)
+    }
+
+    private var beginnerCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("المستوى ١: المبتدئ")
+                    .font(.title3.bold())
+                Spacer()
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(Color.button)
+            }
+
+            Divider()
+
+            ForEach(skills, id: \.title) { skill in
+                HStack(spacing: 12) {
+                    Image(systemName: skill.icon)
+                        .foregroundStyle(Color.button)
+                        .frame(width: 36, height: 36)
+                        .background(Color("IconBackgroundColorIconBackgroundColor"), in: RoundedRectangle(cornerRadius: 10))
+                    Text(skill.title)
+                        .font(.body)
+                }
+            }
+        }
+        .padding(20)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.button, lineWidth: 3))
+    }
+
+    private func lockedCard(_ title: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "lock")
+            Text(title)
+            Spacer()
+            Text("قريباً")
+                .font(.callout)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(Color.lightLilac, in: Capsule())
+        }
+        .foregroundStyle(.secondary)
+        .padding(20)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
 #Preview(traits: .landscapeLeft) {
     ParentSettingsView()
 }
+
